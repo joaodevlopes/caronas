@@ -1,0 +1,25 @@
+# Build do Maven
+target/
+
+# Banco de dados local
+*.db
+*.sqlite
+
+# IDEs e editores
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+bin/
+out/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e segredos
+*.log
+.env

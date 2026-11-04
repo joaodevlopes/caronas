@@ -1,0 +1,4 @@
+# Guarda os arquivos de texto com quebra de linha LF, mesmo em Windows
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
