@@ -8,12 +8,13 @@ O motorista publica uma viagem com vagas livres. O passageiro busca uma carona q
 
 No Scrum existem 3 papéis: Product Owner, Scrum Master e Developers. Os 4 integrantes programam, então todos são Developers. Além disso, um integrante é Product Owner e outro é Scrum Master. O Scrum Master também acumula o papel de líder técnico, que não faz parte do Scrum e está declarado separadamente.
 
-| Integrante | Papel | Responsável por no código |
-|---|---|---|
-| `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto, banco de dados e pedido e aprovação de vaga |
-| _a definir_ | Product Owner | Estados da carona, cancelamento e avaliações |
-| _a definir_ | Developer | Busca de caronas e critérios de ordenação |
-| _a definir_ | Developer | Publicação de carona, avisos e rotas simuladas |
+| Integrante | Papel | Código | Documentação | UML | Relatório |
+|---|---|---|---|---|---|
+| `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto, Repository com SQLite, pedido e aprovação de vaga | 3 ADRs, registros de sprint e retrospectivas, README, code review feito por IA | Pacotes, classes da arquitetura, sequência de solicitar vaga | 1, 4, 8, 9 e 12 |
+| _a definir_ | Product Owner | Estados da carona (State), cancelamento e avaliações | Backlog e quadro, histórias de usuário com critérios de aceitação, requisitos não funcionais, descrição dos 6 casos de uso | Casos de uso, estados da carona | 2 |
+| _a definir_ | Developer: Busca | Busca de caronas e critérios de ordenação (Strategy), com TDD | Anexo de IA com prompts e 3 erros da IA, relatório de cobertura | Sequência da busca | 6 e 10 |
+| _a definir_ | Developer: Publicação | Publicação de carona, avisos (Observer) e rotas simuladas (Adapter) | Métricas e code smells, com antes e depois | Classes do domínio, revisão final de todos os diagramas | 3 e 7 |
+| Todos | Developers | Testes da própria parte | Conferir o caso de uso da própria parte, registrar prompts no PR | Atualizar o próprio diagrama quando o código mudar | 5 e 11 |
 
 - **Product Owner:** escreve as histórias de usuário com critérios de aceitação, os requisitos não funcionais e os casos de uso (diagrama e descrição), define a prioridade do backlog, decide o que entra em cada sprint e aceita ou recusa as entregas na reunião de revisão.
 - **Scrum Master:** conduz o planejamento, a revisão e a retrospectiva de cada sprint, mantém o quadro atualizado, ajuda a resolver o que trava a equipe e cobra as regras de commit e de PR.
