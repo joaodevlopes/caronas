@@ -102,6 +102,31 @@
                             <goal>report</goal>
                         </goals>
                     </execution>
+                    <!-- Build falha se a cobertura de linhas do domínio ficar abaixo de 70% -->
+                    <execution>
+                        <id>cobertura-minima-dominio</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>br/edu/ifmg/caronas/dominio/**</include>
+                            </includes>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.70</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
