@@ -6,12 +6,19 @@ O motorista publica uma viagem com vagas livres. O passageiro busca uma carona q
 
 ## Equipe
 
-| Integrante | Papel | Responsável por |
+No Scrum existem 3 papéis: Product Owner, Scrum Master e Developers. Os 4 integrantes programam, então todos são Developers. Além disso, um integrante é Product Owner e outro é Scrum Master. O Scrum Master também acumula o papel de líder técnico, que não faz parte do Scrum e está declarado separadamente.
+
+| Integrante | Papel | Responsável por no código |
 |---|---|---|
-| `@joaodevlopes` | Scrum Master | Base do projeto, banco de dados e aprovação de vaga |
-| _a definir_ | Busca | Busca de caronas e testes |
+| `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto, banco de dados e pedido e aprovação de vaga |
 | _a definir_ | Product Owner | Estados da carona, cancelamento e avaliações |
-| _a definir_ | Publicação | Publicação, avisos e rotas simuladas |
+| _a definir_ | Developer | Busca de caronas e critérios de ordenação |
+| _a definir_ | Developer | Publicação de carona, avisos e rotas simuladas |
+
+- **Product Owner:** escreve as histórias de usuário com critérios de aceitação, define a prioridade do backlog, decide o que entra em cada sprint e aceita ou recusa as entregas na reunião de revisão.
+- **Scrum Master:** conduz o planejamento, a revisão e a retrospectiva de cada sprint, mantém o quadro atualizado, ajuda a resolver o que trava a equipe e cobra as regras de commit e de PR.
+- **Líder técnico:** cuida da arquitetura, dos ADRs e do CI, e revisa os PRs dos colegas.
+- **Revisor:** um colega indicado pela equipe revisa os PRs do líder técnico, porque ninguém aprova o próprio código.
 
 ## Tecnologias
 
@@ -40,6 +47,8 @@ A API sobe em `http://localhost:7070`. Para conferir, abra `http://localhost:707
 mvn test
 ```
 
+Quem faz a funcionalidade escreve os testes dela. Modelo para copiar, uso de mock e passo a passo do TDD estão em [`docs/testes.md`](docs/testes.md).
+
 ## Como analisar o código
 
 Roda testes, gera o relatório de cobertura e aplica o Checkstyle:
@@ -50,6 +59,7 @@ mvn verify
 
 - Cobertura: `target/site/jacoco/index.html`
 - Regras do Checkstyle: `config/checkstyle.xml`
+- O build falha se a cobertura de linhas do pacote `dominio` ficar abaixo de 70%.
 
 O GitHub Actions roda esse mesmo comando a cada push na `main` e a cada pull request.
 
@@ -85,9 +95,11 @@ Usamos GitHub Flow simplificado:
 
 ### Aprovação de pull requests
 
-- PRs dos colegas são aprovados pelo Scrum Master.
-- PRs do Scrum Master são aprovados pelo Product Owner. Ninguém aprova o próprio código.
-- Cada PR resolve uma tarefa só e explica o que foi feito.
+- PRs dos colegas são aprovados pelo líder técnico.
+- PRs do líder técnico são aprovados pelo revisor. Ninguém aprova o próprio código.
+- O aprovador responde em até 1 dia.
+- Cada PR resolve uma tarefa só, traz os testes da parte e explica o que foi feito.
+- PR com o CI falhando não entra na `main`.
 - Se o autor não souber explicar o código, o PR volta para ajuste.
 
 ### Mensagens de commit

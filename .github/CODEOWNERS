@@ -1,6 +1,6 @@
 # Quem pode aprovar mudanças no código.
-# PRs dos colegas: aprovados pelo Scrum Master.
-# PRs do Scrum Master: aprovados pelo Product Owner.
-# Adicione o usuário do Product Owner ao lado do Scrum Master, por exemplo:
-# * @joaodevlopes @usuario-do-product-owner
+# PRs dos colegas: aprovados pelo líder técnico.
+# PRs do líder técnico: aprovados pelo revisor indicado pela equipe.
+# Adicione o usuário do revisor ao lado do líder técnico, por exemplo:
+# * @joaodevlopes @usuario-do-revisor
 * @joaodevlopes

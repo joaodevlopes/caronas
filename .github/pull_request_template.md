@@ -17,7 +17,7 @@ Closes #
 ## Checklist
 
 - [ ] Os testes passam (`mvn verify`)
-- [ ] Escrevi ou atualizei os testes desta parte
+- [ ] Escrevi ou atualizei os testes desta parte, seguindo `docs/testes.md`
 - [ ] Sei explicar todo o código deste PR
 - [ ] Atualizei a documentação desta parte, se necessário
 - [ ] Registrei os prompts em `docs/ia/registro-de-prompts.md`
