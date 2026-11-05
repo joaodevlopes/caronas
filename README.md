@@ -15,10 +15,21 @@ No Scrum existem 3 papéis: Product Owner, Scrum Master e Developers. Os 4 integ
 | _a definir_ | Developer | Busca de caronas e critérios de ordenação |
 | _a definir_ | Developer | Publicação de carona, avisos e rotas simuladas |
 
-- **Product Owner:** escreve as histórias de usuário com critérios de aceitação, define a prioridade do backlog, decide o que entra em cada sprint e aceita ou recusa as entregas na reunião de revisão.
+- **Product Owner:** escreve as histórias de usuário com critérios de aceitação, os requisitos não funcionais e os casos de uso (diagrama e descrição), define a prioridade do backlog, decide o que entra em cada sprint e aceita ou recusa as entregas na reunião de revisão.
 - **Scrum Master:** conduz o planejamento, a revisão e a retrospectiva de cada sprint, mantém o quadro atualizado, ajuda a resolver o que trava a equipe e cobra as regras de commit e de PR.
 - **Líder técnico:** cuida da arquitetura, dos ADRs e do CI, e revisa os PRs dos colegas.
 - **Revisor:** um colega indicado pela equipe revisa os PRs do líder técnico, porque ninguém aprova o próprio código.
+
+## Entregas
+
+O checklist completo do enunciado, com responsável, local no repositório e data de cada item, está em [`docs/entregas.md`](docs/entregas.md).
+
+| Entrega | Data | O que precisa ter |
+|---|---|---|
+| Proposta | 16/11 | Histórias de usuário, casos de uso com descrição, arquitetura inicial, ADRs, UML iniciais (casos de uso, classes do domínio, pacotes e estados) e repositório |
+| Marco intermediário | 24/11, a confirmar | Primeiras funcionalidades, PRs revisados, testes, primeiros padrões, diagramas de sequência e sprints registrados |
+| Entrega final | 02/12, a confirmar | Sistema completo, UML final, ADRs, relatório técnico com 12 seções e registro de uso de IA |
+| Defesa oral | a confirmar | Apresentação de 20 minutos e perguntas individuais |
 
 ## Tecnologias
 
@@ -79,7 +90,9 @@ docs/
 ├── ia/            registro de uso de IA
 ├── requisitos/    histórias de usuário e requisitos não funcionais
 ├── sprints/       planejamento e retrospectivas
-└── uml/           diagramas UML em PlantUML
+├── uml/           diagramas UML em PlantUML
+├── entregas.md    checklist do enunciado
+└── testes.md      como escrever testes
 ```
 
 ## Estratégia de branches
