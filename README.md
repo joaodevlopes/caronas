@@ -162,3 +162,5 @@ Exemplo: `feat: adiciona publicação de carona`
 ## Uso de IA
 
 O uso de IA é permitido e deve ser declarado. Cada PR informa ferramenta, prompts e o que foi aceito, corrigido ou rejeitado. O registro completo fica em `docs/ia/registro-de-prompts.md`.
+
+Prompts prontos para cada tarefa, já com o contexto do projeto, estão em [`docs/ia/prompts-prontos.md`](docs/ia/prompts-prontos.md).
