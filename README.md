@@ -53,6 +53,8 @@ mvn compile exec:java
 
 A API sobe em `http://localhost:7070`. Para conferir, abra `http://localhost:7070/saude`.
 
+As rotas da API e um roteiro com exemplos de requisição estão em [`docs/demonstracao.md`](docs/demonstracao.md).
+
 ## Como testar
 
 ```bash
