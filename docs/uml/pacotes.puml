@@ -1,15 +1,18 @@
 @startuml pacotes
 title Diagrama de pacotes - Plataforma de Caronas
 
+set separator none
 skinparam packageStyle folder
-left to right direction
+top to bottom direction
 
 package "br.edu.ifmg.caronas" {
 
-  package "adaptadores" as adaptadores {
-    package "web" as web {
+  class Main
+
+  package "adaptadores" {
+    package "web (Javalin)" as web {
     }
-    package "persistencia" as persistencia {
+    package "persistencia (SQLite)" as persistencia {
     }
   }
 
@@ -18,31 +21,27 @@ package "br.edu.ifmg.caronas" {
 
   package "dominio" as dominio {
   }
-
-  class Main
 }
 
+Main ..> web : <<use>>
+Main ..> persistencia : <<use>>
+Main ..> aplicacao : <<use>>
+
+web ..> aplicacao : <<use>>
+web ..> dominio : <<use>>
+aplicacao ..> dominio : <<use>>
+persistencia ..> dominio : <<use>>\nimplementa as interfaces\nde repositório
+
 note right of dominio
-  Regras de negócio e interfaces
-  de repositório. Não depende de
-  nenhum outro pacote.
+  Regras de negócio e interfaces de repositório.
+  Não depende de nenhum outro pacote.
 end note
 
-note bottom of aplicacao
+note right of aplicacao
   Ações do sistema, como
   SolicitarVaga e ResponderSolicitacao.
 end note
 
-note bottom of adaptadores
-  API web (Javalin) e banco (SQLite).
-  Implementam as interfaces do domínio.
-end note
 
-web ..> aplicacao : <<use>>
-web ..> dominio : <<use>>
-persistencia ..> dominio : <<use>>\nimplementa CaronaRepository\ne SolicitacaoRepository
-aplicacao ..> dominio : <<use>>
-Main ..> adaptadores : <<use>>
-Main ..> aplicacao : <<use>>
 
 @enduml
