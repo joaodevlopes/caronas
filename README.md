@@ -13,7 +13,7 @@ No Scrum existem 3 papéis: Product Owner, Scrum Master e Developers. Os 4 integ
 | `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto, Repository com SQLite, pedido e aprovação de vaga | 3 ADRs, registros de sprint e retrospectivas, README, code review feito por IA | Pacotes, classes da arquitetura, sequência de solicitar vaga | 1, 4, 8, 9 e 12 |
 | _a definir_ | Product Owner | Estados da carona (State), cancelamento e avaliações | Backlog e quadro, histórias de usuário com critérios de aceitação, requisitos não funcionais, descrição dos 6 casos de uso | Casos de uso, estados da carona | 2 |
 | _a definir_ | Developer: Busca | Busca de caronas e critérios de ordenação (Strategy), com TDD | Anexo de IA com prompts e 3 erros da IA, relatório de cobertura | Sequência da busca | 6 e 10 |
-| _a definir_ | Developer: Publicação | Publicação de carona, avisos (Observer) e rotas simuladas (Adapter) | Métricas e code smells, com antes e depois | Classes do domínio, revisão final de todos os diagramas | 3 e 7 |
+|`@jvcalves2005-sudo` | Developer: Publicação | Publicação de carona, avisos (Observer) e rotas simuladas (Adapter) | Métricas e code smells, com antes e depois | Classes do domínio, revisão final de todos os diagramas | 3 e 7 |
 | Todos | Developers | Testes da própria parte | Conferir o caso de uso da própria parte, registrar prompts no PR | Atualizar o próprio diagrama quando o código mudar | 5 e 11 |
 
 - **Product Owner:** escreve as histórias de usuário com critérios de aceitação, os requisitos não funcionais e os casos de uso (diagrama e descrição), define a prioridade do backlog, decide o que entra em cada sprint e aceita ou recusa as entregas na reunião de revisão.
