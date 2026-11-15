@@ -48,7 +48,7 @@ curl http://localhost:7070/caronas/ID_DA_CARONA
 |---|---|
 | Ana pede vaga na própria carona | 400, "O motorista não pode pedir vaga na própria carona." |
 | Carla tenta aprovar o pedido do Bruno | 403, "Só o motorista da carona pode responder ao pedido." |
-| Alguém pede vaga na carona lotada | 400, "A carona não está aceitando pedidos de vaga." |
+| Alguém pede vaga na carona lotada | 400, "A carona está lotada." |
 | Busca por carona que não existe | 404, "Carona não encontrada." |
 
 ## 4. Mostrar que os dados ficam salvos

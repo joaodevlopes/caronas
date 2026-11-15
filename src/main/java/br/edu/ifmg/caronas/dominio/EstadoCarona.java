@@ -7,9 +7,22 @@ package br.edu.ifmg.caronas.dominio;
  * com uma classe por estado dizendo o que é permitido nele.
  */
 public enum EstadoCarona {
-    ABERTA,
-    LOTADA,
-    EM_ANDAMENTO,
-    CONCLUIDA,
-    CANCELADA
+    ABERTA("aberta"),
+    LOTADA("lotada"),
+    EM_ANDAMENTO("em andamento"),
+    CONCLUIDA("concluída"),
+    CANCELADA("cancelada");
+
+    private final String descricao;
+
+    EstadoCarona(String descricao) {
+        this.descricao = descricao;
+    }
+
+    /**
+     * Nome do estado para mostrar em mensagens, como "A carona está lotada."
+     */
+    public String descricao() {
+        return descricao;
+    }
 }

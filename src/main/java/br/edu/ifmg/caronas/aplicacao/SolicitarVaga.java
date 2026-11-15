@@ -29,7 +29,7 @@ public class SolicitarVaga {
             throw new RegraVioladaException("O motorista não pode pedir vaga na própria carona.");
         }
         if (carona.estado() != EstadoCarona.ABERTA) {
-            throw new RegraVioladaException("A carona não está aceitando pedidos de vaga.");
+            throw new RegraVioladaException("A carona está " + carona.estado().descricao() + ".");
         }
         boolean jaPediu = solicitacoes.listarPorCarona(caronaId).stream()
                 .anyMatch(existente -> existente.ehDoPassageiro(passageiroId) && existente.ativa());
