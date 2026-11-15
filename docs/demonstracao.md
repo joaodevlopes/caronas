@@ -1,0 +1,77 @@
+# Roteiro de demonstração
+
+Mostra o fluxo principal funcionando pela API: publicar carona, pedir vaga e aprovar.
+
+## 1. Subir o sistema
+
+```bash
+mvn compile exec:java
+```
+
+A API sobe em `http://localhost:7070`. O banco fica no arquivo `caronas.db`, na pasta do projeto.
+
+## 2. Fazer as requisições
+
+Os comandos usam `curl`. No PowerShell do Windows, escreva `curl.exe` no lugar de `curl`.
+
+**Ana publica uma carona com 1 vaga:**
+
+```bash
+curl -X POST http://localhost:7070/caronas -H "Content-Type: application/json" -d "{\"motoristaId\":\"ana\",\"paradas\":[\"Ribeirao das Neves\",\"Venda Nova\",\"Centro\"],\"saida\":\"2026-11-20T07:00\",\"vagas\":1}"
+```
+
+Guarde o `id` da resposta. Nos próximos comandos, troque `ID_DA_CARONA` por ele.
+
+**Bruno pede vaga:**
+
+```bash
+curl -X POST http://localhost:7070/caronas/ID_DA_CARONA/solicitacoes -H "Content-Type: application/json" -d "{\"passageiroId\":\"bruno\"}"
+```
+
+Guarde o `id` da solicitação e troque `ID_DA_SOLICITACAO` por ele.
+
+**Ana aprova:**
+
+```bash
+curl -X POST http://localhost:7070/solicitacoes/ID_DA_SOLICITACAO/aprovar -H "Content-Type: application/json" -d "{\"motoristaId\":\"ana\"}"
+```
+
+**Conferir a carona:** agora ela está `LOTADA`, com 0 vagas livres.
+
+```bash
+curl http://localhost:7070/caronas/ID_DA_CARONA
+```
+
+## 3. Mostrar as regras recusando
+
+| Tentativa | Resposta |
+|---|---|
+| Ana pede vaga na própria carona | 400, "O motorista não pode pedir vaga na própria carona." |
+| Carla tenta aprovar o pedido do Bruno | 403, "Só o motorista da carona pode responder ao pedido." |
+| Alguém pede vaga na carona lotada | 400, "A carona não está aceitando pedidos de vaga." |
+| Busca por carona que não existe | 404, "Carona não encontrada." |
+
+## 4. Mostrar que os dados ficam salvos
+
+Pare o sistema com `Ctrl+C`, suba de novo e repita o `GET` da carona. Ela continua lá.
+
+## 5. Mostrar os testes
+
+```bash
+mvn verify
+```
+
+Mostre o total de testes passando e abra `target/site/jacoco/index.html` para a cobertura. No histórico do Git, os commits `test:` aparecem antes dos `feat:` de cada parte.
+
+## Rotas da API
+
+| Método | Rota | O que faz |
+|---|---|---|
+| GET | `/saude` | Confere se o sistema está no ar |
+| POST | `/caronas` | Publica uma carona |
+| GET | `/caronas` | Lista as caronas |
+| GET | `/caronas/{id}` | Mostra uma carona |
+| POST | `/caronas/{id}/solicitacoes` | Passageiro pede vaga |
+| GET | `/caronas/{id}/solicitacoes` | Lista os pedidos de vaga da carona |
+| POST | `/solicitacoes/{id}/aprovar` | Motorista aprova o pedido |
+| POST | `/solicitacoes/{id}/recusar` | Motorista recusa o pedido |
