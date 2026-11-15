@@ -12,7 +12,7 @@ Prazo para estar na `main`: **domingo, 15/11, às 18h**. Tudo entra por branch e
 
 | Quem | O que sobe | Issue |
 |---|---|---|
-| `@joaodevlopes` (SM) | Domínio, pedido e aprovação de vaga, SQLite, API, 3 ADRs e diagrama de pacotes | #11 a #15 |
+| `@joaodevlopes` (SM) | Entidades, pedido e aprovação de vaga, banco H2 com JPA, API em Spring Boot, ADRs e diagrama de pacotes | #11 a #15 |
 | `@joaodevlopes` (SM) | Registro do Sprint 1 com retrospectiva e tag `v0.1.0` | #19 |
 | `@Kerlon-Willian` (PO) | Histórias de usuário e requisitos não funcionais | #6 |
 | `@Kerlon-Willian` (PO) | Diagramas de casos de uso e de estados, com as imagens | #7 e #9 |
@@ -38,7 +38,7 @@ O enunciado pede: equipe, sistema escolhido, histórias de usuário, casos de us
 | [ ] | Diagrama de classes do domínio, versão inicial | `docs/uml/classes-dominio.puml` | Publicação |
 | [ ] | Diagrama de estados da carona | `docs/uml/estados-carona.puml` | PO |
 | [ ] | Diagrama de pacotes | `docs/uml/pacotes.puml` | SM |
-| [ ] | 3 ADRs: Java, arquitetura hexagonal e SQLite | `docs/adr/` | SM |
+| [x] | ADRs: Spring Boot, arquitetura em camadas e H2 com JPA (substituem os 3 primeiros) | `docs/adr/` | SM |
 | [ ] | Sprint 1 planejado | `docs/sprints/sprint-1.md` | SM |
 
 ### Casos de uso principais
@@ -69,7 +69,7 @@ Só notação UML. Fluxograma livre, C4 e BPMN não são aceitos. Todos ficam em
 | [ ] | Estados da carona | `estados-carona.puml` | PO | E1 |
 | [ ] | Implantação | não se aplica | | |
 
-O diagrama de implantação é opcional quando o sistema roda em um só ambiente. Aqui a API e o SQLite rodam no mesmo processo, então ele não é necessário. Isso deve ser justificado no relatório.
+O diagrama de implantação é opcional quando o sistema roda em um só ambiente. Aqui a API e o banco H2 rodam no mesmo processo, então ele não é necessário. Isso deve ser justificado no relatório.
 
 Diagramas de classes e de sequência precisam bater com o código, porque o professor avalia a coerência. Por isso quem programa a parte desenha o diagrama dela.
 
@@ -82,7 +82,7 @@ Diagramas de classes e de sequência precisam bater com o código, porque o prof
 | [ ] | Solicitar, aprovar e recusar vaga | SM | E2 |
 | [ ] | Estados da carona e cancelamento | PO | E1 e E2 |
 | [ ] | Avaliar participante | Busca | E3 |
-| [ ] | Persistência isolada por Repository, com SQLite | SM | E1 |
+| [x] | Persistência isolada por Repository, com Spring Data JPA e H2 | SM | E1 |
 | [ ] | API web com tratamento de erros | Todos | E1 a E3 |
 
 Pelo menos 3 das 5 funcionalidades precisam de regra de negócio não trivial. Busca, vaga e estados cumprem isso.

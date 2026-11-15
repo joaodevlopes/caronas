@@ -7,41 +7,60 @@ top to bottom direction
 
 package "br.edu.ifmg.caronas" {
 
-  class Main
+  class CaronasApplication
 
-  package "adaptadores" {
-    package "web (Javalin)" as web {
-    }
-    package "persistencia (SQLite)" as persistencia {
-    }
+  package "controller" as controller {
   }
 
-  package "aplicacao" as aplicacao {
+  package "dto" as dto {
   }
 
-  package "dominio" as dominio {
+  package "service" as service {
+  }
+
+  package "entity" as entity {
+  }
+
+  package "repository" as repository {
+  }
+
+  package "exception" as exception {
   }
 }
 
-Main ..> web : <<use>>
-Main ..> persistencia : <<use>>
-Main ..> aplicacao : <<use>>
+controller ..> dto : <<use>>
+controller ..> service : <<use>>
+dto ..> entity : <<use>>
+service ..> entity : <<use>>
+service ..> repository : <<use>>
+repository ..> entity : <<use>>
+entity ..> exception : <<use>>
+service ..> exception : <<use>>
 
-web ..> aplicacao : <<use>>
-web ..> dominio : <<use>>
-aplicacao ..> dominio : <<use>>
-persistencia ..> dominio : <<use>>\nimplementa as interfaces\nde repositório
-
-note right of dominio
-  Regras de negócio e interfaces de repositório.
-  Não depende de nenhum outro pacote.
+note right of controller
+  Recebe HTTP e devolve JSON.
+  CaronaController, SolicitacaoController.
 end note
 
-note right of aplicacao
-  Ações do sistema, como
-  SolicitarVaga e ResponderSolicitacao.
+note right of service
+  Ações do sistema: publicar,
+  pedir, aprovar e recusar vaga.
 end note
 
+note right of entity
+  Classes salvas no banco (JPA),
+  com as regras delas.
+end note
 
+note right of repository
+  Interfaces JpaRepository.
+  O Spring gera o SQL.
+end note
+
+note left of exception
+  Erros de regra e o
+  tratamento que vira
+  resposta HTTP.
+end note
 
 @enduml

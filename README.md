@@ -10,7 +10,7 @@ No Scrum existem 3 papéis: Product Owner, Scrum Master e Developers. Os 4 integ
 
 | Integrante | Papel | Código | Documentação | UML | Relatório |
 |---|---|---|---|---|---|
-| `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto, Repository com SQLite, pedido e aprovação de vaga | 3 ADRs, registros de sprint e retrospectivas, README, code review feito por IA | Pacotes, classes da arquitetura, sequência de solicitar vaga | 4, 8 e 9 |
+| `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto em Spring Boot, persistência com JPA, pedido e aprovação de vaga | ADRs, registros de sprint e retrospectivas, README, code review feito por IA | Pacotes, classes da arquitetura, sequência de solicitar vaga | 4, 8 e 9 |
 | `@Kerlon-Willian` | Product Owner | Estados da carona (State) e cancelamento | Backlog e quadro, histórias de usuário com critérios de aceitação, requisitos não funcionais, aceite dos casos de uso | Casos de uso, estados da carona | 2 |
 | `@Albert2145` | Developer: Busca | Busca de caronas e critérios de ordenação (Strategy), com TDD, e avaliações | Descrição dos 6 casos de uso, anexo de IA com prompts e 3 erros da IA, relatório de cobertura | Sequência da busca | 1, 6, 10 e 12 |
 | `@jvcalves2005-sudo` | Developer: Publicação | Publicação de carona, avisos (Observer) e rotas simuladas (Adapter) | Métricas e code smells, com antes e depois | Classes do domínio, revisão final de todos os diagramas | 3 e 7 |
@@ -36,8 +36,8 @@ O checklist completo do enunciado, com responsável, local no repositório e dat
 
 - Java 21
 - Maven 3.9
-- Javalin (API web)
-- SQLite com JDBC (banco de dados)
+- Spring Boot 3 (API web e injeção de dependência)
+- Spring Data JPA com H2 (banco de dados em arquivo, sem instalação)
 - JUnit 5 e Mockito (testes)
 - JaCoCo (cobertura de testes)
 - Checkstyle (análise estática)
@@ -48,7 +48,7 @@ O checklist completo do enunciado, com responsável, local no repositório e dat
 Pré-requisitos: JDK 21 e Maven 3.9 instalados.
 
 ```bash
-mvn compile exec:java
+mvn spring-boot:run
 ```
 
 A API sobe em `http://localhost:7070`. Para conferir, abra `http://localhost:7070/saude`.
@@ -73,20 +73,23 @@ mvn verify
 
 - Cobertura: `target/site/jacoco/index.html`
 - Regras do Checkstyle: `config/checkstyle.xml`
-- O build falha se a cobertura de linhas do pacote `dominio` ficar abaixo de 70%.
+- O build falha se a cobertura de linhas dos pacotes `entity` e `service` ficar abaixo de 70%.
 
 O GitHub Actions roda esse mesmo comando a cada push na `main` e a cada pull request.
 
 ## Estrutura do projeto
 
-O projeto segue a arquitetura hexagonal. As regras de negócio ficam no centro e não dependem de banco nem de API.
+O projeto segue a arquitetura em camadas no estilo MVC, com Spring Boot. Cada camada tem uma responsabilidade, e as regras de cada objeto ficam na entidade dele. A decisão está no [ADR 005](docs/adr/005-arquitetura-em-camadas.md).
 
 ```text
 src/main/java/br/edu/ifmg/caronas/
-├── dominio/       regras de negócio e interfaces de repositório
-├── aplicacao/     ações do sistema, como solicitar vaga
-├── adaptadores/   API web, SQLite, rotas simuladas e avisos
-└── Main.java      cria as peças e liga umas às outras
+├── controller/    recebe a requisição HTTP e devolve a resposta
+├── dto/           formato do JSON de entrada e de saída
+├── service/       ações do sistema, como pedir e aprovar vaga
+├── entity/        classes salvas no banco, com as regras delas
+├── repository/    interfaces do Spring Data JPA para salvar e buscar
+├── exception/     exceções de regra e tratamento de erros da API
+└── CaronasApplication.java   ponto de entrada do Spring Boot
 docs/
 ├── adr/           decisões de arquitetura
 ├── casos-de-uso/  descrição dos casos de uso

@@ -32,10 +32,10 @@ O script sobe o sistema, faz as requisições abaixo e explica cada passo em por
 ## 1. Subir o sistema
 
 ```bash
-mvn compile exec:java
+mvn spring-boot:run
 ```
 
-A API sobe em `http://localhost:7070`. O banco fica no arquivo `caronas.db`, na pasta do projeto.
+A API sobe em `http://localhost:7070`. O banco H2 fica na pasta `dados`, dentro do projeto.
 
 ## 2. Fazer as requisições
 
@@ -80,7 +80,7 @@ curl http://localhost:7070/caronas/ID_DA_CARONA
 
 ## 4. Mostrar que os dados ficam salvos
 
-Pare o sistema com `Ctrl+C`, suba de novo e repita o `GET` da carona. Ela continua lá.
+Pare o sistema com `Ctrl+C`, suba de novo e repita o `GET` da carona. Ela continua lá, porque o H2 grava em arquivo.
 
 ## 5. Mostrar os testes
 

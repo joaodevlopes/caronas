@@ -7,8 +7,8 @@ Regra da equipe: **quem faz a funcionalidade escreve os testes dela.** PR sem te
 O teste fica no mesmo pacote da classe testada, só que dentro de `src/test`.
 
 ```text
-src/main/java/br/edu/ifmg/caronas/dominio/Carona.java
-src/test/java/br/edu/ifmg/caronas/dominio/CaronaTest.java
+src/main/java/br/edu/ifmg/caronas/entity/Carona.java
+src/test/java/br/edu/ifmg/caronas/entity/CaronaTest.java
 ```
 
 ## Modelo para copiar
@@ -16,7 +16,7 @@ src/test/java/br/edu/ifmg/caronas/dominio/CaronaTest.java
 Todo teste segue 3 passos: **preparar**, **agir** e **conferir**.
 
 ```java
-package br.edu.ifmg.caronas.dominio;
+package br.edu.ifmg.caronas.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -114,7 +114,7 @@ Roda os testes, o Checkstyle e a regra de cobertura. Abra `target/site/jacoco/in
 
 ## Regra de cobertura
 
-O build falha se os testes executarem menos de 70% das linhas do pacote `dominio`. O GitHub Actions roda o mesmo comando em cada PR, então um PR que derruba a cobertura aparece com erro e não entra na `main`.
+O build falha se os testes executarem menos de 70% das linhas dos pacotes `entity` e `service`. O GitHub Actions roda o mesmo comando em cada PR, então um PR que derruba a cobertura aparece com erro e não entra na `main`.
 
 Se o seu build falhar com `Coverage checks have not been met`, abra o relatório do JaCoCo, ache as linhas vermelhas da sua parte e escreva os testes que faltam.
 

@@ -1,7 +1,7 @@
 # ADR 002: Arquitetura hexagonal com 3 pacotes
 
 - **Data:** 2026-11-12
-- **Status:** aceita
+- **Status:** substituída pelo [ADR 005](005-arquitetura-em-camadas.md)
 
 ## Contexto
 
