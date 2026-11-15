@@ -77,7 +77,9 @@ class SolicitarVagaTest {
         lotada.ocuparVaga();
         when(caronas.buscarPorId("c1")).thenReturn(Optional.of(lotada));
 
-        assertThrows(RegraVioladaException.class, () -> solicitarVaga.executar("c1", "bruno"));
+        RegraVioladaException erro = assertThrows(RegraVioladaException.class,
+                () -> solicitarVaga.executar("c1", "bruno"));
+        assertEquals("A carona está lotada.", erro.getMessage());
     }
 
     @Test
