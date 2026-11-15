@@ -2,9 +2,24 @@
 
 Mostra o fluxo principal funcionando pela API: publicar carona, pedir vaga e aprovar.
 
-## Jeito rápido: script guiado
+## Sem instalar nada: GitHub Codespaces
 
-No Windows, na pasta do projeto:
+Serve para computador sem permissão de instalação, como o da faculdade. Só precisa de navegador e da conta do GitHub com acesso ao repositório.
+
+1. Abra https://github.com/joaodevlopes/caronas
+2. Clique em **Code**, aba **Codespaces**, e em **Create codespace on main**.
+3. Espere abrir o editor no navegador. Na primeira vez leva alguns minutos, porque ele instala Java e Maven sozinho.
+4. No terminal da parte de baixo, rode:
+
+```bash
+bash scripts/demonstracao.sh
+```
+
+Quando terminar, feche a aba. O codespace desliga sozinho depois de um tempo parado.
+
+## Jeito rápido no Windows: script guiado
+
+Na pasta do projeto:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File scripts\demonstracao.ps1
