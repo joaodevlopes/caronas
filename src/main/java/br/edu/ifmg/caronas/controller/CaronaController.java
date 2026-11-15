@@ -2,10 +2,7 @@ package br.edu.ifmg.caronas.controller;
 
 import br.edu.ifmg.caronas.dto.CaronaResponse;
 import br.edu.ifmg.caronas.dto.NovaCaronaRequest;
-import br.edu.ifmg.caronas.dto.PedidoDeVagaRequest;
-import br.edu.ifmg.caronas.dto.SolicitacaoResponse;
 import br.edu.ifmg.caronas.service.CaronaService;
-import br.edu.ifmg.caronas.service.SolicitacaoService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,18 +14,18 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Rotas de caronas. Só traduz HTTP para os services: nenhuma regra fica aqui.
+ * Rotas de caronas: publicar, listar e ver uma carona.
+ *
+ * <p>Só traduz HTTP para o {@link CaronaService}. Nenhuma regra fica aqui.
  */
 @RestController
 @RequestMapping("/caronas")
 public class CaronaController {
 
     private final CaronaService caronaService;
-    private final SolicitacaoService solicitacaoService;
 
-    public CaronaController(CaronaService caronaService, SolicitacaoService solicitacaoService) {
+    public CaronaController(CaronaService caronaService) {
         this.caronaService = caronaService;
-        this.solicitacaoService = solicitacaoService;
     }
 
     @PostMapping
@@ -46,16 +43,5 @@ public class CaronaController {
     @GetMapping("/{id}")
     public CaronaResponse buscar(@PathVariable String id) {
         return CaronaResponse.de(caronaService.buscarPorId(id));
-    }
-
-    @PostMapping("/{id}/solicitacoes")
-    @ResponseStatus(HttpStatus.CREATED)
-    public SolicitacaoResponse pedirVaga(@PathVariable String id, @RequestBody PedidoDeVagaRequest pedido) {
-        return SolicitacaoResponse.de(solicitacaoService.solicitarVaga(id, pedido.passageiroId()));
-    }
-
-    @GetMapping("/{id}/solicitacoes")
-    public List<SolicitacaoResponse> listarPedidos(@PathVariable String id) {
-        return solicitacaoService.listarPorCarona(id).stream().map(SolicitacaoResponse::de).toList();
     }
 }
