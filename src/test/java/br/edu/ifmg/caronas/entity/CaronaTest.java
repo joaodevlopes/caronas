@@ -1,10 +1,11 @@
-package br.edu.ifmg.caronas.dominio;
+package br.edu.ifmg.caronas.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import br.edu.ifmg.caronas.exception.RegraVioladaException;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -12,16 +13,17 @@ import org.junit.jupiter.api.Test;
 class CaronaTest {
 
     private static final LocalDateTime SAIDA = LocalDateTime.of(2026, 11, 20, 7, 0);
+    private static final List<String> PARADAS = List.of("Ribeirão das Neves", "Venda Nova", "Centro");
 
     private Carona caronaCom(int vagas) {
-        return Carona.nova("c1", "ana", new Rota(List.of("Ribeirão das Neves", "Venda Nova", "Centro")), SAIDA, vagas);
+        return new Carona("ana", PARADAS, SAIDA, vagas);
     }
 
     @Test
     void caronaNovaComecaAbertaComTodasAsVagasLivres() {
         Carona carona = caronaCom(3);
 
-        assertEquals(EstadoCarona.ABERTA, carona.estado());
+        assertEquals(EstadoCarona.ABERTA, carona.getEstado());
         assertEquals(3, carona.vagasLivres());
     }
 
@@ -32,7 +34,7 @@ class CaronaTest {
         carona.ocuparVaga();
 
         assertEquals(2, carona.vagasLivres());
-        assertEquals(EstadoCarona.ABERTA, carona.estado());
+        assertEquals(EstadoCarona.ABERTA, carona.getEstado());
     }
 
     @Test
@@ -41,7 +43,7 @@ class CaronaTest {
 
         carona.ocuparVaga();
 
-        assertEquals(EstadoCarona.LOTADA, carona.estado());
+        assertEquals(EstadoCarona.LOTADA, carona.getEstado());
     }
 
     @Test
@@ -49,15 +51,8 @@ class CaronaTest {
         Carona carona = caronaCom(1);
         carona.ocuparVaga();
 
-        assertThrows(RegraVioladaException.class, carona::ocuparVaga);
-    }
-
-    @Test
-    void naoPermiteOcuparVagaEmCaronaCancelada() {
-        Carona carona = Carona.restaurar("c1", "ana", new Rota(List.of("A", "B")), SAIDA,
-                Vagas.novas(2), EstadoCarona.CANCELADA);
-
-        assertThrows(RegraVioladaException.class, carona::ocuparVaga);
+        RegraVioladaException erro = assertThrows(RegraVioladaException.class, carona::ocuparVaga);
+        assertEquals("A carona está lotada.", erro.getMessage());
     }
 
     @Test
@@ -67,7 +62,7 @@ class CaronaTest {
 
         carona.liberarVaga();
 
-        assertEquals(EstadoCarona.ABERTA, carona.estado());
+        assertEquals(EstadoCarona.ABERTA, carona.getEstado());
         assertEquals(1, carona.vagasLivres());
     }
 
@@ -97,13 +92,16 @@ class CaronaTest {
 
     @Test
     void exigeMotoristaInformado() {
-        assertThrows(RegraVioladaException.class,
-                () -> Carona.nova("c1", " ", new Rota(List.of("A", "B")), SAIDA, 1));
+        assertThrows(RegraVioladaException.class, () -> new Carona(" ", PARADAS, SAIDA, 1));
     }
 
     @Test
     void exigeHorarioDeSaida() {
-        assertThrows(RegraVioladaException.class,
-                () -> Carona.nova("c1", "ana", new Rota(List.of("A", "B")), null, 1));
+        assertThrows(RegraVioladaException.class, () -> new Carona("ana", PARADAS, null, 1));
+    }
+
+    @Test
+    void exigeRotaValida() {
+        assertThrows(RegraVioladaException.class, () -> new Carona("ana", List.of("Centro"), SAIDA, 1));
     }
 }

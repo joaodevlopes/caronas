@@ -1,45 +1,50 @@
-package br.edu.ifmg.caronas.dominio;
+package br.edu.ifmg.caronas.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import br.edu.ifmg.caronas.exception.RegraVioladaException;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class SolicitacaoTest {
 
+    private Solicitacao solicitacao;
+
+    @BeforeEach
+    void preparar() {
+        Carona carona = new Carona("ana", List.of("Neves", "Centro"), LocalDateTime.of(2026, 11, 20, 7, 0), 2);
+        solicitacao = new Solicitacao(carona, "bruno");
+    }
+
     @Test
     void novaSolicitacaoComecaPendente() {
-        Solicitacao solicitacao = Solicitacao.nova("s1", "c1", "bruno");
-
-        assertEquals(StatusSolicitacao.PENDENTE, solicitacao.status());
+        assertEquals(StatusSolicitacao.PENDENTE, solicitacao.getStatus());
         assertTrue(solicitacao.ativa());
     }
 
     @Test
     void aprovarMudaParaAprovada() {
-        Solicitacao solicitacao = Solicitacao.nova("s1", "c1", "bruno");
-
         solicitacao.aprovar();
 
-        assertEquals(StatusSolicitacao.APROVADA, solicitacao.status());
+        assertEquals(StatusSolicitacao.APROVADA, solicitacao.getStatus());
         assertTrue(solicitacao.ativa());
     }
 
     @Test
     void recusarMudaParaRecusada() {
-        Solicitacao solicitacao = Solicitacao.nova("s1", "c1", "bruno");
-
         solicitacao.recusar();
 
-        assertEquals(StatusSolicitacao.RECUSADA, solicitacao.status());
+        assertEquals(StatusSolicitacao.RECUSADA, solicitacao.getStatus());
         assertFalse(solicitacao.ativa());
     }
 
     @Test
     void naoPermiteAprovarDuasVezes() {
-        Solicitacao solicitacao = Solicitacao.nova("s1", "c1", "bruno");
         solicitacao.aprovar();
 
         assertThrows(RegraVioladaException.class, solicitacao::aprovar);
@@ -47,7 +52,6 @@ class SolicitacaoTest {
 
     @Test
     void naoPermiteAprovarDepoisDeRecusar() {
-        Solicitacao solicitacao = Solicitacao.nova("s1", "c1", "bruno");
         solicitacao.recusar();
 
         assertThrows(RegraVioladaException.class, solicitacao::aprovar);
@@ -55,7 +59,6 @@ class SolicitacaoTest {
 
     @Test
     void naoPermiteRecusarDepoisDeAprovar() {
-        Solicitacao solicitacao = Solicitacao.nova("s1", "c1", "bruno");
         solicitacao.aprovar();
 
         assertThrows(RegraVioladaException.class, solicitacao::recusar);
@@ -63,9 +66,14 @@ class SolicitacaoTest {
 
     @Test
     void pertenceAoPassageiroQuePediu() {
-        Solicitacao solicitacao = Solicitacao.nova("s1", "c1", "bruno");
-
         assertTrue(solicitacao.ehDoPassageiro("bruno"));
         assertFalse(solicitacao.ehDoPassageiro("carla"));
+    }
+
+    @Test
+    void exigePassageiroInformado() {
+        Carona carona = solicitacao.getCarona();
+
+        assertThrows(RegraVioladaException.class, () -> new Solicitacao(carona, " "));
     }
 }

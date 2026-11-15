@@ -1,10 +1,11 @@
-package br.edu.ifmg.caronas.dominio;
+package br.edu.ifmg.caronas.entity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import br.edu.ifmg.caronas.exception.RegraVioladaException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
