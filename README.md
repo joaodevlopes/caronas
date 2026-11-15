@@ -10,13 +10,13 @@ No Scrum existem 3 papéis: Product Owner, Scrum Master e Developers. Os 4 integ
 
 | Integrante | Papel | Código | Documentação | UML | Relatório |
 |---|---|---|---|---|---|
-| `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto, Repository com SQLite, pedido e aprovação de vaga | 3 ADRs, registros de sprint e retrospectivas, README, code review feito por IA | Pacotes, classes da arquitetura, sequência de solicitar vaga | 1, 4, 8, 9 e 12 |
-| _a definir_ | Product Owner | Estados da carona (State), cancelamento e avaliações | Backlog e quadro, histórias de usuário com critérios de aceitação, requisitos não funcionais, descrição dos 6 casos de uso | Casos de uso, estados da carona | 2 |
-| _a definir_ | Developer: Busca | Busca de caronas e critérios de ordenação (Strategy), com TDD | Anexo de IA com prompts e 3 erros da IA, relatório de cobertura | Sequência da busca | 6 e 10 |
-|`@jvcalves2005-sudo` | Developer: Publicação | Publicação de carona, avisos (Observer) e rotas simuladas (Adapter) | Métricas e code smells, com antes e depois | Classes do domínio, revisão final de todos os diagramas | 3 e 7 |
+| `@joaodevlopes` | Scrum Master e líder técnico | Base do projeto, Repository com SQLite, pedido e aprovação de vaga | 3 ADRs, registros de sprint e retrospectivas, README, code review feito por IA | Pacotes, classes da arquitetura, sequência de solicitar vaga | 4, 8 e 9 |
+| `@Kerlon-Willian` | Product Owner | Estados da carona (State) e cancelamento | Backlog e quadro, histórias de usuário com critérios de aceitação, requisitos não funcionais, aceite dos casos de uso | Casos de uso, estados da carona | 2 |
+| `@Albert2145` | Developer: Busca | Busca de caronas e critérios de ordenação (Strategy), com TDD, e avaliações | Descrição dos 6 casos de uso, anexo de IA com prompts e 3 erros da IA, relatório de cobertura | Sequência da busca | 1, 6, 10 e 12 |
+| `@jvcalves2005-sudo` | Developer: Publicação | Publicação de carona, avisos (Observer) e rotas simuladas (Adapter) | Métricas e code smells, com antes e depois | Classes do domínio, revisão final de todos os diagramas | 3 e 7 |
 | Todos | Developers | Testes da própria parte | Conferir o caso de uso da própria parte, registrar prompts no PR | Atualizar o próprio diagrama quando o código mudar | 5 e 11 |
 
-- **Product Owner:** escreve as histórias de usuário com critérios de aceitação, os requisitos não funcionais e os casos de uso (diagrama e descrição), define a prioridade do backlog, decide o que entra em cada sprint e aceita ou recusa as entregas na reunião de revisão.
+- **Product Owner:** escreve as histórias de usuário com critérios de aceitação, os requisitos não funcionais e o diagrama de casos de uso, aceita a descrição dos casos de uso, define a prioridade do backlog, decide o que entra em cada sprint e aceita ou recusa as entregas na reunião de revisão.
 - **Scrum Master:** conduz o planejamento, a revisão e a retrospectiva de cada sprint, mantém o quadro atualizado, ajuda a resolver o que trava a equipe e cobra as regras de commit e de PR.
 - **Líder técnico:** cuida da arquitetura, dos ADRs e do CI, e revisa os PRs dos colegas.
 - **Revisor:** um colega indicado pela equipe revisa os PRs do líder técnico, porque ninguém aprova o próprio código.

@@ -6,6 +6,21 @@ Checklist de tudo que o enunciado exige, com onde cada item fica no repositório
 
 **Entregas:** E1 = Proposta (16/11); E2 = Marco intermediário (24/11, a confirmar); E3 = Entrega final (02/12, a confirmar).
 
+## Até a proposta (16/11): o que cada um sobe
+
+Prazo para estar na `main`: **domingo, 15/11, às 18h**. Tudo entra por branch e PR.
+
+| Quem | O que sobe | Issue |
+|---|---|---|
+| `@joaodevlopes` (SM) | Domínio, pedido e aprovação de vaga, SQLite, API, 3 ADRs e diagrama de pacotes | #11 a #15 |
+| `@joaodevlopes` (SM) | Registro do Sprint 1 com retrospectiva e tag `v0.1.0` | #19 |
+| `@Kerlon-Willian` (PO) | Histórias de usuário e requisitos não funcionais | #6 |
+| `@Kerlon-Willian` (PO) | Diagramas de casos de uso e de estados, com as imagens | #7 e #9 |
+| `@Albert2145` (Busca) | Descrição dos 6 casos de uso | #8 |
+| `@jvcalves2005-sudo` (Publicação) | Diagrama de classes do domínio, com a imagem | #10 |
+
+Fica para depois da proposta: código da busca, regras de publicar carona, estados com o padrão State e avisos.
+
 ## 1. Proposta (E1)
 
 O enunciado pede: equipe, sistema escolhido, histórias de usuário, casos de uso, arquitetura inicial, diagramas UML iniciais e repositório criado.
@@ -19,7 +34,7 @@ O enunciado pede: equipe, sistema escolhido, histórias de usuário, casos de us
 | [ ] | Histórias de usuário com critérios de aceitação | `docs/requisitos/historias-de-usuario.md` | PO |
 | [ ] | Requisitos não funcionais | `docs/requisitos/historias-de-usuario.md` | PO |
 | [ ] | Diagrama de casos de uso | `docs/uml/casos-de-uso.puml` | PO |
-| [ ] | Descrição textual dos casos de uso principais | `docs/casos-de-uso/` | PO |
+| [ ] | Descrição textual dos casos de uso principais | `docs/casos-de-uso/` | Busca, com aceite do PO |
 | [ ] | Diagrama de classes do domínio, versão inicial | `docs/uml/classes-dominio.puml` | Publicação |
 | [ ] | Diagrama de estados da carona | `docs/uml/estados-carona.puml` | PO |
 | [ ] | Diagrama de pacotes | `docs/uml/pacotes.puml` | SM |
@@ -28,16 +43,16 @@ O enunciado pede: equipe, sistema escolhido, histórias de usuário, casos de us
 
 ### Casos de uso principais
 
-O PO escreve a descrição de todos, usando o modelo de `docs/casos-de-uso/README.md`. Quem programa cada parte confere se as regras estão certas.
+O Developer da Busca escreve a descrição de todos, usando o modelo de `docs/casos-de-uso/README.md`. O PO aceita, e quem programa cada parte confere se as regras estão certas.
 
 | Feito | Caso de uso | Arquivo | Confere as regras |
 |---|---|---|---|
 | [ ] | Publicar carona | `docs/casos-de-uso/publicar-carona.md` | Publicação |
 | [ ] | Buscar carona | `docs/casos-de-uso/buscar-carona.md` | Busca |
 | [ ] | Solicitar vaga | `docs/casos-de-uso/solicitar-vaga.md` | SM |
-| [ ] | Aprovar ou recusar solicitação | `docs/casos-de-uso/responder-solicitacao.md` | SM |
-| [ ] | Cancelar carona ou participação | `docs/casos-de-uso/cancelar.md` | PO |
-| [ ] | Avaliar participante | `docs/casos-de-uso/avaliar-participante.md` | PO |
+| [ ] | Aprovar ou recusar solicitação | `docs/casos-de-uso/aprovar-ou-recusar-solicitacao.md` | SM |
+| [ ] | Cancelar carona ou participação | `docs/casos-de-uso/cancelar-carona-ou-participacao.md` | PO |
+| [ ] | Avaliar participante | `docs/casos-de-uso/avaliar-participante.md` | Busca |
 
 ## 2. Diagramas UML
 
@@ -66,7 +81,7 @@ Diagramas de classes e de sequência precisam bater com o código, porque o prof
 | [ ] | Buscar carona por rota, com TDD | Busca | E1 e E2 |
 | [ ] | Solicitar, aprovar e recusar vaga | SM | E2 |
 | [ ] | Estados da carona e cancelamento | PO | E1 e E2 |
-| [ ] | Avaliar participante | PO | E3 |
+| [ ] | Avaliar participante | Busca | E3 |
 | [ ] | Persistência isolada por Repository, com SQLite | SM | E1 |
 | [ ] | API web com tratamento de erros | Todos | E1 a E3 |
 
@@ -139,7 +154,7 @@ Para cada padrão, documentar: problema, por que foi escolhido, alternativas, co
 
 | Feito | Seção | Responsável |
 |---|---|---|
-| [ ] | 1. Introdução, com divisão de responsabilidades | SM |
+| [ ] | 1. Introdução, com divisão de responsabilidades | Busca |
 | [ ] | 2. Requisitos | PO |
 | [ ] | 3. Modelagem UML | Publicação |
 | [ ] | 4. Arquitetura e ADRs | SM |
@@ -150,7 +165,7 @@ Para cada padrão, documentar: problema, por que foi escolhido, alternativas, co
 | [ ] | 9. CI/CD | SM |
 | [ ] | 10. Uso de IA | Busca |
 | [ ] | 11. Conclusões e lições aprendidas | Todos |
-| [ ] | 12. Referências | SM |
+| [ ] | 12. Referências | Busca |
 
 ## 11. Defesa oral
 
