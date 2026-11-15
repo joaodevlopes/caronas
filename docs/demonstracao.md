@@ -2,6 +2,18 @@
 
 Mostra o fluxo principal funcionando pela API: publicar carona, pedir vaga e aprovar.
 
+## Jeito rápido: script guiado
+
+No Windows, na pasta do projeto:
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts\demonstracao.ps1
+```
+
+O script sobe o sistema, faz as requisições abaixo e explica cada passo em português. Entre um passo e outro, ele espera um Enter. No fim, desliga o sistema.
+
+## Jeito manual
+
 ## 1. Subir o sistema
 
 ```bash
