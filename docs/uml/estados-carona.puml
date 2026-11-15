@@ -1,0 +1,39 @@
+@startuml estados-carona
+title Diagrama de estados - Carona
+
+state "Em andamento" as EmAndamento
+state "Concluída" as Concluida
+
+[*] --> Aberta : motorista publica
+
+Aberta --> Lotada : vaga aprovada [era a última vaga]
+Lotada --> Aberta : passageiro cancela participação
+
+Aberta --> EmAndamento : motorista inicia viagem [horário de saída chegou]
+Lotada --> EmAndamento : motorista inicia viagem [horário de saída chegou]
+
+Aberta --> Cancelada : motorista cancela [falta 1 h ou mais]
+Lotada --> Cancelada : motorista cancela [falta 1 h ou mais]
+
+EmAndamento --> Concluida : motorista conclui viagem
+
+Concluida --> [*]
+Cancelada --> [*]
+
+
+Aberta : aceita pedido de vaga
+Aberta : aparece na busca
+Lotada : não aceita pedido de vaga
+Lotada : não aparece na busca
+EmAndamento : não aceita pedido nem cancelamento
+Concluida : permite avaliar participantes
+Cancelada : nenhuma ação permitida
+
+' Ações proibidas por estado:
+' Aberta: avaliar.
+' Lotada: pedir vaga, aprovar vaga, avaliar.
+' Em andamento: pedir vaga, aprovar vaga, cancelar carona, cancelar participação, avaliar.
+' Concluída: pedir vaga, aprovar vaga, cancelar carona, cancelar participação.
+' Cancelada: todas.
+
+@enduml

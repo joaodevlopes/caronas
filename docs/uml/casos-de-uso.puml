@@ -1,0 +1,44 @@
+@startuml casos-de-uso
+title Diagrama de casos de uso - Plataforma de Caronas
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Usuário" as Usuario
+actor "Motorista" as Motorista
+actor "Passageiro" as Passageiro
+actor "API de mapas\n(simulada)" as Mapas <<sistema>>
+
+Motorista -up-|> Usuario
+Passageiro -up-|> Usuario
+
+rectangle "Plataforma de Caronas" {
+  usecase "Publicar carona" as UC1
+  usecase "Buscar carona" as UC2
+  usecase "Solicitar vaga" as UC3
+  usecase "Aprovar ou recusar\nsolicitação" as UC4
+  usecase "Cancelar carona" as UC5
+  usecase "Cancelar participação" as UC6
+  usecase "Avaliar participante" as UC7
+  usecase "Gerar aviso" as UC8
+}
+
+Motorista --> UC1
+Motorista --> UC4
+Motorista --> UC5
+Passageiro --> UC2
+Passageiro --> UC3
+Passageiro --> UC6
+Usuario --> UC7
+
+UC1 --> Mapas
+
+' Solicitar vaga parte de uma carona encontrada na busca, mas a busca pode ser feita sem pedir vaga.
+UC3 .> UC2 : <<extend>>
+
+' Aprovar, recusar e cancelar sempre geram aviso aos afetados.
+UC4 ..> UC8 : <<include>>
+UC5 ..> UC8 : <<include>>
+UC6 ..> UC8 : <<include>>
+
+@enduml
