@@ -61,8 +61,8 @@ function Chama($metodo, $caminho, $corpo) {
 # ----------------------------------------------------------------------
 Titulo "Subindo o sistema"
 Explica "Apaga o banco da demonstração anterior e sobe a API na porta 7070."
-Remove-Item (Join-Path $projeto "caronas.db") -ErrorAction SilentlyContinue
-$servidor = Start-Process -FilePath "mvn.cmd" -ArgumentList "-q", "compile", "exec:java" `
+Remove-Item (Join-Path $projeto "dados") -Recurse -ErrorAction SilentlyContinue
+$servidor = Start-Process -FilePath "mvn.cmd" -ArgumentList "-q", "spring-boot:run" `
     -WorkingDirectory $projeto -PassThru -WindowStyle Minimized
 
 $noAr = $false
@@ -137,8 +137,8 @@ try {
 
     # ------------------------------------------------------------------
     Titulo "Fim da demonstração"
-    Explica "Tudo isso ficou salvo no banco SQLite (arquivo caronas.db)."
-    Explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver os 60 passando."
+    Explica "Tudo isso ficou salvo no banco H2 (pasta dados)."
+    Explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver os 63 passando."
 } finally {
     Write-Host ""
     Explica "Desligando o sistema..."

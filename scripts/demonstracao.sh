@@ -64,15 +64,15 @@ desligar() {
     echo
     explica "Desligando o sistema..."
     [ -n "${SERVIDOR:-}" ] && kill "$SERVIDOR" 2>/dev/null
-    pkill -f "br.edu.ifmg.caronas.Main" 2>/dev/null
+    pkill -f "CaronasApplication" 2>/dev/null
 }
 
 # ----------------------------------------------------------------------
 titulo "Subindo o sistema"
 explica "Apaga o banco da demonstração anterior e sobe a API na porta 7070."
 cd "$PROJETO" || exit 1
-rm -f caronas.db
-mvn -q compile exec:java > /tmp/caronas-servidor.log 2>&1 &
+rm -rf dados
+mvn -q spring-boot:run > /tmp/caronas-servidor.log 2>&1 &
 SERVIDOR=$!
 trap desligar EXIT
 
@@ -140,5 +140,5 @@ pausa
 
 # ----------------------------------------------------------------------
 titulo "Fim da demonstração"
-explica "Tudo isso ficou salvo no banco SQLite (arquivo caronas.db)."
-explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver os 60 passando."
+explica "Tudo isso ficou salvo no banco H2 (pasta dados)."
+explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver os 63 passando."
