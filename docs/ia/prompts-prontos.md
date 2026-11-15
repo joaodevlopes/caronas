@@ -31,11 +31,14 @@ Sistema: Plataforma de Caronas, parecida com o BlaBlaCar (não é como o Uber).
 
 Fora do escopo: login real, telas, mapa real, pagamento e chat. O usuário é identificado por um usuarioId na requisição.
 
-Tecnologia: Java 21, Maven, Javalin (API web), SQLite com JDBC, JUnit 5, Mockito, JaCoCo e Checkstyle. Sem Spring.
-Arquitetura hexagonal, pacote base br.edu.ifmg.caronas:
-- dominio: regras de negócio e interfaces de repositório. Não pode importar Javalin, JDBC nem nada de adaptadores.
-- aplicacao: ações do sistema, como solicitar vaga.
-- adaptadores: API web, SQLite, API de mapas simulada e avisos.
+Tecnologia: Java 21, Maven, Spring Boot 3, Spring Data JPA com banco H2, JUnit 5, Mockito, MockMvc, JaCoCo e Checkstyle.
+Arquitetura em camadas no estilo MVC, pacote base br.edu.ifmg.caronas:
+- controller: recebe a requisição HTTP e devolve a resposta. Sem regra de negócio.
+- dto: records com o JSON de entrada e de saída.
+- service: ações do sistema, como pedir e aprovar vaga. Usa os repositories e chama as regras das entidades.
+- entity: classes JPA com as regras delas, como Carona.ocuparVaga(). Nada de modelo anêmico.
+- repository: interfaces que estendem JpaRepository.
+- exception: RegraVioladaException (400), NaoEncontradoException (404), AcessoNegadoException (403) e o @RestControllerAdvice.
 Padrões usados: Strategy (critérios de ordenação da busca), State (estados da carona), Observer (avisos), Adapter (API de mapas simulada) e Repository (persistência).
 
 Diagramas: somente notação UML, escritos em PlantUML. Nada de fluxograma livre, C4 ou BPMN.
@@ -142,7 +145,7 @@ Não escreva o código de produção ainda. Explique o que cada teste confere.
 
 ```text
 Quero ordenar o resultado da busca por critérios diferentes: horário de saída e menor número de paradas. Depois virá um critério por reputação do motorista.
-Proponha uma interface Strategy para isso, em Java 21, no pacote dominio, e uma classe para cada critério.
+Proponha uma interface Strategy para isso, em Java 21, no pacote service, e uma classe para cada critério.
 Explique por que Strategy resolve o problema melhor do que um if ou switch dentro da busca, e quais alternativas existiam.
 ```
 
@@ -162,7 +165,7 @@ Se você não souber responder às perguntas, ainda não está pronto para abrir
 
 ```text
 Revise este código como um professor de Engenharia de Software.
-Aponte violações de SOLID, nomes ruins, métodos grandes demais, regras de negócio fora do pacote dominio e testes faltando.
+Aponte violações de SOLID, nomes ruins, métodos grandes demais, regras de negócio no controller, entidades sem comportamento e testes faltando.
 Para cada problema, diga se é grave ou apenas sugestão.
 <COLE O CÓDIGO>
 ```

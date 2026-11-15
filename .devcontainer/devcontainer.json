@@ -1,0 +1,25 @@
+{
+  "name": "Plataforma de Caronas",
+  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "none",
+      "installMaven": "true"
+    }
+  },
+  "forwardPorts": [7070],
+  "portsAttributes": {
+    "7070": {
+      "label": "API de caronas"
+    }
+  },
+  "postCreateCommand": "mvn -q -B compile",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack",
+        "jebbs.plantuml"
+      ]
+    }
+  }
+}

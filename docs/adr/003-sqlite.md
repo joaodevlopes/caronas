@@ -1,7 +1,7 @@
 # ADR 003: SQLite com JDBC para persistência
 
 - **Data:** 2026-11-12
-- **Status:** aceita
+- **Status:** substituída pelo [ADR 006](006-h2-com-jpa.md)
 
 ## Contexto
 

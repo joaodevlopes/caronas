@@ -2,13 +2,40 @@
 
 Mostra o fluxo principal funcionando pela API: publicar carona, pedir vaga e aprovar.
 
+## Sem instalar nada: GitHub Codespaces
+
+Serve para computador sem permissão de instalação, como o da faculdade. Só precisa de navegador e da conta do GitHub com acesso ao repositório.
+
+1. Abra https://github.com/joaodevlopes/caronas
+2. Clique em **Code**, aba **Codespaces**, e em **Create codespace on main**.
+3. Espere abrir o editor no navegador. Na primeira vez leva alguns minutos, porque ele instala Java e Maven sozinho.
+4. No terminal da parte de baixo, rode:
+
+```bash
+bash scripts/demonstracao.sh
+```
+
+Quando terminar, feche a aba. O codespace desliga sozinho depois de um tempo parado.
+
+## Jeito rápido no Windows: script guiado
+
+Na pasta do projeto:
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts\demonstracao.ps1
+```
+
+O script sobe o sistema, faz as requisições abaixo e explica cada passo em português. Entre um passo e outro, ele espera um Enter. No fim, desliga o sistema.
+
+## Jeito manual
+
 ## 1. Subir o sistema
 
 ```bash
-mvn compile exec:java
+mvn spring-boot:run
 ```
 
-A API sobe em `http://localhost:7070`. O banco fica no arquivo `caronas.db`, na pasta do projeto.
+A API sobe em `http://localhost:7070`. O banco H2 fica na pasta `dados`, dentro do projeto.
 
 ## 2. Fazer as requisições
 
@@ -48,12 +75,12 @@ curl http://localhost:7070/caronas/ID_DA_CARONA
 |---|---|
 | Ana pede vaga na própria carona | 400, "O motorista não pode pedir vaga na própria carona." |
 | Carla tenta aprovar o pedido do Bruno | 403, "Só o motorista da carona pode responder ao pedido." |
-| Alguém pede vaga na carona lotada | 400, "A carona não está aceitando pedidos de vaga." |
+| Alguém pede vaga na carona lotada | 400, "A carona está lotada." |
 | Busca por carona que não existe | 404, "Carona não encontrada." |
 
 ## 4. Mostrar que os dados ficam salvos
 
-Pare o sistema com `Ctrl+C`, suba de novo e repita o `GET` da carona. Ela continua lá.
+Pare o sistema com `Ctrl+C`, suba de novo e repita o `GET` da carona. Ela continua lá, porque o H2 grava em arquivo.
 
 ## 5. Mostrar os testes
 

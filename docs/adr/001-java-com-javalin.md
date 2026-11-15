@@ -1,7 +1,7 @@
 # ADR 001: Java 21 com Javalin, sem Spring
 
 - **Data:** 2026-11-12
-- **Status:** aceita
+- **Status:** substituída pelo [ADR 004](004-spring-boot.md)
 
 ## Contexto
 

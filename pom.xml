@@ -4,84 +4,56 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- O Spring Boot define as versões das bibliotecas abaixo, para todas funcionarem juntas. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
     <groupId>br.edu.ifmg</groupId>
     <artifactId>caronas</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>Plataforma de Caronas</name>
 
     <properties>
-        <maven.compiler.release>21</maven.compiler.release>
+        <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
-        <javalin.version>6.3.0</javalin.version>
-        <jackson.version>2.18.1</jackson.version>
-        <slf4j.version>2.0.16</slf4j.version>
-        <sqlite.version>3.47.0.0</sqlite.version>
-        <junit.version>5.11.3</junit.version>
-        <mockito.version>5.14.2</mockito.version>
     </properties>
 
     <dependencies>
-        <!-- API web -->
+        <!-- API web: controllers, JSON e servidor embutido -->
         <dependency>
-            <groupId>io.javalin</groupId>
-            <artifactId>javalin</artifactId>
-            <version>${javalin.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>${jackson.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-simple</artifactId>
-            <version>${slf4j.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Banco de dados -->
+        <!-- Banco de dados: JPA (entity e repository) com H2 guardado em arquivo -->
         <dependency>
-            <groupId>org.xerial</groupId>
-            <artifactId>sqlite-jdbc</artifactId>
-            <version>${sqlite.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
-        <!-- Testes -->
+        <!-- Testes: JUnit 5, Mockito e MockMvc -->
         <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>${junit.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-junit-jupiter</artifactId>
-            <version>${mockito.version}</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
 
     <build>
         <plugins>
+            <!-- Roda o sistema com: mvn spring-boot:run -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.5.2</version>
-            </plugin>
-
-            <!-- Roda o sistema com: mvn compile exec:java -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.4.1</version>
-                <configuration>
-                    <mainClass>br.edu.ifmg.caronas.Main</mainClass>
-                </configuration>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
 
             <!-- Cobertura de testes: relatório em target/site/jacoco/index.html -->
@@ -102,16 +74,17 @@
                             <goal>report</goal>
                         </goals>
                     </execution>
-                    <!-- Build falha se a cobertura de linhas do domínio ficar abaixo de 70% -->
+                    <!-- Build falha se a cobertura de linhas das entidades e dos services ficar abaixo de 70% -->
                     <execution>
-                        <id>cobertura-minima-dominio</id>
+                        <id>cobertura-minima-regras</id>
                         <phase>verify</phase>
                         <goals>
                             <goal>check</goal>
                         </goals>
                         <configuration>
                             <includes>
-                                <include>br/edu/ifmg/caronas/dominio/**</include>
+                                <include>br/edu/ifmg/caronas/entity/**</include>
+                                <include>br/edu/ifmg/caronas/service/**</include>
                             </includes>
                             <rules>
                                 <rule>

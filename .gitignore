@@ -23,3 +23,6 @@ desktop.ini
 # Logs e segredos
 *.log
 .env
+
+# Banco H2 da aplicação
+dados/
