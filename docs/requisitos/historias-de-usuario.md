@@ -109,7 +109,7 @@ Critérios de aceitação:
 
 - **RNF1. Persistência:** caronas, pedidos e avaliações continuam salvos depois de reiniciar o sistema.
 - **RNF2. Desempenho:** a busca responde em menos de 1 segundo com 1.000 caronas cadastradas.
-- **RNF3. Testabilidade:** o pacote `dominio` tem pelo menos 70% das linhas cobertas por testes, conferido pelo CI em cada PR.
-- **RNF4. Manutenibilidade:** as regras de negócio ficam no pacote `dominio` e não dependem de banco nem de API. Trocar o banco exige mudar só o pacote `adaptadores`.
+- **RNF3. Testabilidade:** os pacotes `entity` e `service` têm pelo menos 70% das linhas cobertas por testes, conferido pelo CI em cada PR.
+- **RNF4. Manutenibilidade:** as regras de negócio ficam nos pacotes `entity` e `service` e não dependem da API nem de um banco específico. Trocar o banco exige mudar só a configuração em `application.properties`.
 - **RNF5. Portabilidade:** o sistema roda em qualquer máquina com JDK 21 e Maven, sem instalar banco de dados.
 - **RNF6. Clareza de erros:** toda regra quebrada responde com código HTTP adequado (400, 403 ou 404) e uma mensagem em português.
