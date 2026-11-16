@@ -10,6 +10,7 @@ import java.util.List;
 public record NovaCaronaRequest(
         @Schema(example = "ana") String motoristaId,
         @Schema(example = "[\"Ribeirão das Neves\", \"Venda Nova\", \"Centro\"]") List<String> paradas,
-        @Schema(example = "2026-11-20T07:00:00") LocalDateTime saida,
+        @Schema(type = "string", example = "2026-11-20T07:00:00",
+                description = "Data e hora de saída, sem fuso horário") LocalDateTime saida,
         @Schema(example = "3") int vagas) {
 }

@@ -53,6 +53,8 @@ mvn spring-boot:run
 
 A API sobe em `http://localhost:7070`. Para conferir, abra `http://localhost:7070/saude`.
 
+Com o sistema no ar, a documentação da API fica em `http://localhost:7070/swagger-ui.html`. Nela dá para ver todas as rotas e testar cada uma pelo navegador, com o botão **Try it out**.
+
 As rotas da API e um roteiro com exemplos de requisição estão em [`docs/demonstracao.md`](docs/demonstracao.md).
 
 ## Como testar
