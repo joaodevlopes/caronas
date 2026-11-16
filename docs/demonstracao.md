@@ -2,6 +2,16 @@
 
 Mostra o fluxo principal funcionando pela API: publicar carona, pedir vaga e aprovar.
 
+## Pelo navegador: Swagger
+
+Suba o sistema com `mvn spring-boot:run` e abra `http://localhost:7070/swagger-ui.html`. Cada rota tem uma descrição em português e um exemplo de JSON pronto.
+
+1. Clique na rota, por exemplo **POST /caronas**.
+2. Clique em **Try it out** e depois em **Execute**.
+3. A resposta aparece logo abaixo, com o código HTTP.
+
+Para seguir o fluxo, copie o `id` da carona criada e use nas rotas de pedido de vaga. No Codespaces, abra a aba **Ports**, clique no endereço da porta 7070 e acrescente `/swagger-ui.html`.
+
 ## Sem instalar nada: GitHub Codespaces
 
 Serve para computador sem permissão de instalação, como o da faculdade. Só precisa de navegador e da conta do GitHub com acesso ao repositório.
