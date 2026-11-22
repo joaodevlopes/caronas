@@ -28,18 +28,18 @@ O enunciado pede: equipe, sistema escolhido, histórias de usuário, casos de us
 | Feito | Item | Onde fica | Responsável |
 |---|---|---|---|
 | [x] | Repositório criado com base do projeto e CI | GitHub | SM |
-| [ ] | Sistema e equipe registrados com o professor | fora do repositório | SM |
+| [x] | Sistema e equipe registrados com o professor | fora do repositório | SM |
 | [ ] | Professor adicionado como colaborador | GitHub | SM |
 | [ ] | Backlog priorizado no quadro, com responsável em cada tarefa | GitHub Projects | PO |
-| [ ] | Histórias de usuário com critérios de aceitação | `docs/requisitos/historias-de-usuario.md` | PO |
-| [ ] | Requisitos não funcionais | `docs/requisitos/historias-de-usuario.md` | PO |
-| [ ] | Diagrama de casos de uso | `docs/uml/casos-de-uso.puml` | PO |
-| [ ] | Descrição textual dos casos de uso principais | `docs/casos-de-uso/` | Busca, com aceite do PO |
+| [x] | Histórias de usuário com critérios de aceitação | `docs/requisitos/historias-de-usuario.md` | PO |
+| [x] | Requisitos não funcionais | `docs/requisitos/historias-de-usuario.md` | PO |
+| [x] | Diagrama de casos de uso | `docs/uml/casos-de-uso.puml` | PO |
+| [x] | Descrição textual dos casos de uso principais | `docs/casos-de-uso/` | Busca, com aceite do PO |
 | [ ] | Diagrama de classes do domínio, versão inicial | `docs/uml/classes-dominio.puml` | Publicação |
-| [ ] | Diagrama de estados da carona | `docs/uml/estados-carona.puml` | PO |
-| [ ] | Diagrama de pacotes | `docs/uml/pacotes.puml` | SM |
+| [x] | Diagrama de estados da carona | `docs/uml/estados-carona.puml` | PO |
+| [x] | Diagrama de pacotes | `docs/uml/pacotes.puml` | SM |
 | [x] | ADRs: Spring Boot, arquitetura em camadas e H2 com JPA (substituem os 3 primeiros) | `docs/adr/` | SM |
-| [ ] | Sprint 1 planejado | `docs/sprints/sprint-1.md` | SM |
+| [x] | Sprint 1 planejado | `docs/sprints/sprint-1.md` | SM |
 
 ### Casos de uso principais
 
@@ -47,12 +47,12 @@ O Developer da Busca escreve a descrição de todos, usando o modelo de `docs/ca
 
 | Feito | Caso de uso | Arquivo | Confere as regras |
 |---|---|---|---|
-| [ ] | Publicar carona | `docs/casos-de-uso/publicar-carona.md` | Publicação |
-| [ ] | Buscar carona | `docs/casos-de-uso/buscar-carona.md` | Busca |
-| [ ] | Solicitar vaga | `docs/casos-de-uso/solicitar-vaga.md` | SM |
-| [ ] | Aprovar ou recusar solicitação | `docs/casos-de-uso/aprovar-ou-recusar-solicitacao.md` | SM |
-| [ ] | Cancelar carona ou participação | `docs/casos-de-uso/cancelar-carona-ou-participacao.md` | PO |
-| [ ] | Avaliar participante | `docs/casos-de-uso/avaliar-participante.md` | Busca |
+| [x] | Publicar carona | `docs/casos-de-uso/publicar-carona.md` | Publicação |
+| [x] | Buscar carona | `docs/casos-de-uso/buscar-carona.md` | Busca |
+| [x] | Solicitar vaga | `docs/casos-de-uso/solicitar-vaga.md` | SM |
+| [x] | Aprovar ou recusar solicitação | `docs/casos-de-uso/aprovar-ou-recusar-solicitacao.md` | SM |
+| [x] | Cancelar carona ou participação | `docs/casos-de-uso/cancelar-carona-ou-participacao.md` | PO |
+| [x] | Avaliar participante | `docs/casos-de-uso/avaliar-participante.md` | Busca |
 
 ## 2. Diagramas UML
 
@@ -60,13 +60,13 @@ Só notação UML. Fluxograma livre, C4 e BPMN não são aceitos. Todos ficam em
 
 | Feito | Diagrama | Arquivo | Responsável | Entrega |
 |---|---|---|---|---|
-| [ ] | Casos de uso | `casos-de-uso.puml` | PO | E1 |
+| [x] | Casos de uso | `casos-de-uso.puml` | PO | E1 |
 | [ ] | Classes do domínio | `classes-dominio.puml` | Publicação | E1, revisado na E3 |
 | [ ] | Classes da arquitetura, destacando os padrões | `classes-arquitetura.puml` | SM | E3 |
 | [ ] | Sequência: buscar carona | `sequencia-buscar-carona.puml` | Busca | E2 |
 | [ ] | Sequência: solicitar e aprovar vaga | `sequencia-solicitar-vaga.puml` | SM | E2 |
-| [ ] | Pacotes | `pacotes.puml` | SM | E1 |
-| [ ] | Estados da carona | `estados-carona.puml` | PO | E1 |
+| [x] | Pacotes | `pacotes.puml` | SM | E1 |
+| [x] | Estados da carona | `estados-carona.puml` | PO | E1 |
 | [ ] | Implantação | não se aplica | | |
 
 O diagrama de implantação é opcional quando o sistema roda em um só ambiente. Aqui a API e o banco H2 rodam no mesmo processo, então ele não é necessário. Isso deve ser justificado no relatório.
@@ -79,7 +79,7 @@ Diagramas de classes e de sequência precisam bater com o código, porque o prof
 |---|---|---|---|
 | [ ] | Publicar carona, com validação de entradas | Publicação | E1 |
 | [ ] | Buscar carona por rota, com TDD | Busca | E1 e E2 |
-| [ ] | Solicitar, aprovar e recusar vaga | SM | E2 |
+| [x] | Solicitar, aprovar e recusar vaga | SM | E2 |
 | [ ] | Estados da carona e cancelamento | PO | E1 e E2 |
 | [ ] | Avaliar participante | Busca | E3 |
 | [x] | Persistência isolada por Repository, com Spring Data JPA e H2 | SM | E1 |
