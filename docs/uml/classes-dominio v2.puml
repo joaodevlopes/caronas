@@ -1,0 +1,114 @@
+@startuml classes-dominio
+title Diagrama de classes do domínio - Plataforma de Caronas
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+class Usuario {
+  - id : String
+  - nome : String
+  + mediaDeAvaliacoes() : double
+}
+
+class Carona {
+  - id : String
+  - motoristaId : String
+  - saida : LocalDateTime
+  - estado : EstadoCarona
+  - paradas : List<String>
+  + Carona(motoristaId : String, paradas : List<String>, saida : LocalDateTime, totalDeVagas : int)
+  + ocuparVaga() : void
+  + liberarVaga() : void
+  + servePara(origemPassageiro : String, destinoPassageiro : String) : boolean
+  + ehMotorista(usuarioId : String) : boolean
+  + vagasLivres() : int
+  + getRota() : Rota
+}
+
+class Rota <<record>> {
+  - paradas : List<String>
+  + origem() : String
+  + destino() : String
+  + passaPor(origem : String, destino : String) : boolean
+}
+
+class Vagas <<record>> {
+  - total : int
+  - ocupadas : int
+  + livres() : int
+  + cheias() : boolean
+  + ocupar() : Vagas
+  + liberar() : Vagas
+}
+
+enum EstadoCarona {
+  ABERTA
+  LOTADA
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+}
+
+class Solicitacao {
+  - id : String
+  - status : StatusSolicitacao
+  - carona : Carona
+  - passageiroId : String
+  + ehDoPassageiro(usuarioId : String) : boolean
+  + aprovar() : void
+  + recusar() : void
+  + ativa() : boolean
+}
+
+enum StatusSolicitacao {
+  PENDENTE
+  APROVADA
+  RECUSADA
+}
+
+class Avaliacao {
+  - nota : int
+  - comentario : String
+  + Avaliacao(avaliador, avaliado, carona, nota)
+}
+
+interface CaronaRepository {
+  + save(carona : Carona) : Carona
+  + findbyId(id : String) : Optional<Carona>
+  + findAll() : List<Carona>
+}
+
+interface SolicitacaoRepository {
+  + save(solicitacao : Solicitacao) : Solicitacao
+  + findbyId(id : String) : Optional<Solicitacao>
+  + findByCaronaId(caronaId : String) : List<Solicitacao>
+  + findAll() : List<Solicitacao>
+}
+
+Usuario "1" -- "0..*" Carona : motorista >
+Carona ..> Rota : cria
+Carona *-- "1" Vagas
+Carona --> "1" EstadoCarona
+Carona "1" o-- "0..*" Solicitacao : recebe >
+Usuario "1" -- "0..*" Solicitacao : passageiro >
+Solicitacao --> "1" StatusSolicitacao
+Carona "1" -- "0..*" Avaliacao : sobre a viagem
+Usuario "1" -- "0..*" Avaliacao : avaliador >
+Usuario "1" -- "0..*" Avaliacao : avaliado >
+
+CaronaRepository ..> Carona : guarda
+SolicitacaoRepository ..> Solicitacao : guarda
+
+note bottom of Solicitacao
+  Agregação: o pedido pertence à carona,
+  mas tem identidade e ciclo próprios
+  (pendente, aprovado, recusado).
+end note
+
+note bottom of Avaliacao
+  Usuario e Avaliacao ainda não existem no código.
+  Hoje o usuário é só um id (texto).
+  Entram no Sprint 3, com as avaliações.
+end note
+
+@enduml
