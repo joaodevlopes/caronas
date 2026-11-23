@@ -15,12 +15,14 @@ class Carona {
   - motoristaId : String
   - saida : LocalDateTime
   - estado : EstadoCarona
-  + {static} nova(id, motoristaId, rota, saida, totalDeVagas) : Carona
+  - paradas : List<String>
+  + Carona(motoristaId : String, paradas : List<String>, saida : LocalDateTime, totalDeVagas : int)
   + ocuparVaga() : void
   + liberarVaga() : void
-  + servePara(origem : String, destino : String) : boolean
+  + servePara(origemPassageiro : String, destinoPassageiro : String) : boolean
   + ehMotorista(usuarioId : String) : boolean
   + vagasLivres() : int
+  + getRota() : Rota
 }
 
 class Rota <<record>> {
@@ -50,6 +52,9 @@ enum EstadoCarona {
 class Solicitacao {
   - id : String
   - status : StatusSolicitacao
+  - carona : Carona
+  - passageiroId : String
+  + ehDoPassageiro(usuarioId : String) : boolean
   + aprovar() : void
   + recusar() : void
   + ativa() : boolean
@@ -68,19 +73,20 @@ class Avaliacao {
 }
 
 interface CaronaRepository {
-  + salvar(carona : Carona) : void
-  + buscarPorId(id : String) : Optional<Carona>
-  + listarTodas() : List<Carona>
+  + save(carona : Carona) : Carona
+  + findbyId(id : String) : Optional<Carona>
+  + findAll() : List<Carona>
 }
 
 interface SolicitacaoRepository {
-  + salvar(solicitacao : Solicitacao) : void
-  + buscarPorId(id : String) : Optional<Solicitacao>
-  + listarPorCarona(caronaId : String) : List<Solicitacao>
+  + save(solicitacao : Solicitacao) : Solicitacao
+  + findbyId(id : String) : Optional<Solicitacao>
+  + findByCaronaId(caronaId : String) : List<Solicitacao>
+  + findAll() : List<Solicitacao>
 }
 
 Usuario "1" -- "0..*" Carona : motorista >
-Carona *-- "1" Rota
+Carona ..> Rota : cria
 Carona *-- "1" Vagas
 Carona --> "1" EstadoCarona
 Carona "1" o-- "0..*" Solicitacao : recebe >
@@ -92,11 +98,6 @@ Usuario "1" -- "0..*" Avaliacao : avaliado >
 
 CaronaRepository ..> Carona : guarda
 SolicitacaoRepository ..> Solicitacao : guarda
-
-note right of Rota
-  Composição: a rota só existe
-  dentro da carona e some com ela.
-end note
 
 note bottom of Solicitacao
   Agregação: o pedido pertence à carona,
