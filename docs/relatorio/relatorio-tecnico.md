@@ -257,7 +257,7 @@ public AvisoPorEmail(Notificador notificador) {
 | Integração com banco | `RepositoriosTest` | Gravar e ler no H2 com JPA |
 | Integração da API | `CaronaControllerTest`, `DocumentacaoApiTest` | Fluxos completos por HTTP: publicar, buscar, pedir, aprovar, desistir, cancelar, iniciar, concluir, avaliar e avisos |
 
-- **Total:** 137 testes, todos passando.
+- **Total:** 138 testes, todos passando.
 - **Cobertura de linhas (JaCoCo):** 97,8% em `entity` e 100% em `service`, contra 70% exigidos. O build falha se ficar abaixo disso. O relatório fica em `target/site/jacoco/index.html` e é guardado pelo CI a cada execução.
 - **Mocks:** Mockito nos repositories, no `PublicadorDeEventos`, no `Notificador` e no `ServicoDeEmailSimulado`. O `Clock` fixo serve de stub para a regra "horário no futuro".
 - **TDD:** no histórico, o commit `test:` vem antes do `feat:` em cada módulo. Exemplos:
@@ -276,61 +276,254 @@ public AvisoPorEmail(Notificador notificador) {
 
 ## 7. Qualidade de código
 
-- **Análise estática:** Checkstyle no build (`config/checkstyle.xml`). Regras: até 120 caracteres por linha, métodos com até 40 linhas, até 6 parâmetros, complexidade ciclomática até 10, sem imports não usados e chaves obrigatórias. A versão final tem 0 avisos.
-- **Formatação:** `.editorconfig` com o mesmo padrão para todos.
+### 7.1 Ferramentas
 
-> **A completar:** tabela de métricas (complexidade ciclomática, tamanho de métodos e classes, duplicação, cobertura) e os code smells encontrados e corrigidos, com antes e depois.
+| Ferramenta | O que faz | Onde |
+|---|---|---|
+| Checkstyle | Formatação e tamanho: até 120 caracteres por linha, métodos com até 40 linhas, até 6 parâmetros, complexidade ciclomática até 10, sem imports não usados, chaves obrigatórias | `config/checkstyle.xml` |
+| PMD | Design, boas práticas e erros comuns (regras `bestpractices`, `design` e `errorprone`) | `config/pmd.xml` |
+| CPD (do PMD) | Trechos de código duplicados com 50 tokens ou mais | `pom.xml` |
+| JaCoCo | Cobertura de testes por linha | `pom.xml` |
+| `.editorconfig` | Mesmo padrão de indentação e fim de linha em todos os editores | raiz do projeto |
+
+As quatro primeiras rodam no `mvn verify`, no computador e no CI, e qualquer violação faz o build falhar. Na versão final: **0 avisos** do Checkstyle, **0** do PMD e **0 trechos duplicados**.
+
+No PMD, 3 regras foram desligadas, cada uma com o motivo no arquivo de configuração:
+- `LawOfDemeter`: chamadas encadeadas como `carona.getRota().passaPor(...)` são legíveis em Java.
+- `DataClass`: entidades e DTOs têm dados e getters de propósito.
+- `LoosePackageCoupling`: a direção das dependências já está no diagrama de pacotes.
+
+O SonarCloud não foi usado. O PMD cobre as mesmas categorias de regras e não exige conta nem token no CI.
+
+### 7.2 Métricas
+
+Medidas com o PMD (complexidade ciclomática e NCSS, que conta só as linhas com comando, sem comentários e linhas em branco) e com o JaCoCo. Só o código de produção (`src/main`). "Antes" é a versão do marco intermediário (`v0.2.0`, 23/11); "depois" é a versão final.
+
+| Métrica | Antes (23/11) | Depois (final) |
+|---|---|---|
+| Arquivos `.java` | 25 | 64 |
+| Linhas (com comentários) | 886 | 2.298 |
+| Métodos e construtores | 69 | 182 |
+| Complexidade ciclomática média por método | 1,42 | 1,45 |
+| Maior complexidade de um método | 7 (`solicitarVaga`) | 7 (`solicitarVaga` e `avaliar`) |
+| Métodos com complexidade 5 ou mais | 2 | 7 |
+| Tamanho médio de método (NCSS) | 2,8 | 2,8 |
+| Maior método (NCSS) | 12 (`solicitarVaga`) | 14 (`avaliar`) |
+| Maior classe (NCSS) | `Carona`, 48 | `Carona`, 70 |
+| Trechos duplicados (CPD) | 0 | 0 |
+| Testes | 65 | 138 |
+| Cobertura de linhas em `entity` | 99,1% | 98,1% |
+| Cobertura de linhas em `service` | 100% | 100% |
+
+O sistema ficou 2,6 vezes maior, e a complexidade média por método ficou praticamente igual. Os padrões espalharam as regras em métodos pequenos: 151 dos 182 métodos têm complexidade 1. Os 7 métodos com complexidade de 5 a 7 são todos de validação (publicar, pedir vaga, avaliar, escolher o critério de busca), onde cada `if` é uma regra de negócio com mensagem própria.
+
+### 7.3 Code smells encontrados e corrigidos
+
+**Encontrados ao longo do desenvolvimento:**
+
+| Code smell | Onde estava | Correção | Commit |
+|---|---|---|---|
+| Controller usando o service de outro assunto | `CaronaController` recebia também o `SolicitacaoService` para a rota de pedir vaga | Rota movida para o `SolicitacaoController`; cada controller usa só o próprio service | `fdaca0e` |
+| Condicional por tipo (*switch statements*) | `Carona.ocuparVaga` e `liberarVaga` testavam `estado == ABERTA` e `estado == LOTADA`, e cancelar, iniciar e concluir iam repetir o mesmo `if` | Padrão State: uma classe por estado | `9cc93e2` |
+| Regra duplicada | `SolicitacaoService` repetia `carona.getEstado() != ABERTA`, a mesma regra que a `Carona` já conferia | `carona.aceitaPedidos()`, decidido pelo estado | `9cc93e2` |
+| Teste dependente da data | Testes com saída em 20/11/2026: ao ser criada a regra "horário no futuro", eles passariam a falhar depois dessa data | Relógio (`Clock`) injetado no service; testes com relógio parado e datas em 2030 | `de5a1dc` e `9cc93e2` |
+
+**Antes e depois do primeiro uso do PMD (02/12):** 12 avisos.
+
+| Aviso do PMD | Onde | O que foi feito |
+|---|---|---|
+| `CyclomaticComplexity` (12) | Construtor de `Avaliacao` | Dividido em `exigirPessoasDiferentes`, `exigirNotaValida` e `guardarComentario`. Complexidade 12 para 3. |
+| `NullAssignment` | `Avaliacao`, comentário em branco virava `null` por atribuição | O campo só recebe valor quando há comentário |
+| `CyclomaticComplexity` (12) e `UseObjectForClearerAPI` | `AvaliacaoService.avaliar` com 4 textos soltos (fácil trocar avaliador por avaliado) | Objeto de parâmetro `NovaAvaliacao` e regras separadas em `exigirQuePodeSerAvaliado`. Complexidade 12 para 7. |
+| `AvoidFieldNameMatchingMethodName` | `EstadoCarona`: campo e método chamados `regras` | Campo renomeado para `comportamento` |
+| `MissingSerialVersionUID` (3) | As 3 exceções | `serialVersionUID` declarado |
+| `TooManyMethods` | `Carona` | Mantido e justificado no código: é a raiz do agregado, e os métodos de ação só repassam ao State |
+| `AbstractClassWithoutAbstractMethod` | `EstadoDaCarona` | Mantido e justificado: o comportamento padrão de toda ação é recusar, por isso os métodos têm corpo |
+| `AvoidCatchingGenericException` | `PublicadorDeEventos` | Mantido e justificado: isolar a falha de qualquer ouvinte é o objetivo |
+| `UseUtilityClass` | `CaronasApplication` | Mantido e justificado: o Spring precisa criar um objeto dessa classe |
+
+Resultado: 8 avisos corrigidos e 4 mantidos com justificativa escrita no próprio código (`@SuppressWarnings` com comentário). Depois disso, o PMD passou a rodar no build e barra qualquer aviso novo.
+
+**Exemplo de antes e depois (condicional por tipo, corrigido com State):**
+
+```java
+// Antes: Carona.java, versão de 23/11
+public void ocuparVaga() {
+    if (estado != EstadoCarona.ABERTA) {
+        throw new RegraVioladaException("A carona está " + estado.getDescricao() + ".");
+    }
+    vagas = vagas.ocupar();
+    if (vagas.cheias()) {
+        estado = EstadoCarona.LOTADA;
+    }
+}
+```
+
+```java
+// Depois: Carona.java repassa ao estado...
+public void ocuparVaga() {
+    estado.regras().ocuparVaga(this);
+}
+
+// ...e só o EstadoAberta sabe ocupar. Os outros estados recusam pela regra padrão.
+final class EstadoAberta extends EstadoDaCarona {
+    @Override
+    void ocuparVaga(Carona carona) {
+        carona.ocuparUmaVaga();
+        if (carona.vagasCheias()) {
+            carona.mudarPara(EstadoCarona.LOTADA);
+        }
+    }
+}
+```
 
 ---
 
 ## 8. Versionamento e processo
 
-### 8.1 Branches e commits
+### 8.1 Branches, commits e pull requests
 
-- **Estratégia:** GitHub Flow, descrito no README. Cada tarefa numa branch a partir da `main`, integrada por pull request com o CI verde.
+- **Estratégia de branches:** GitHub Flow, descrito no README. Cada tarefa numa branch criada a partir da `main` e integrada por pull request com o CI verde.
 - **Commits:** Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`).
-- **Pull requests:** 9 PRs integrados, numerados entre #20 e #29.
-- **Tags:** `v0.1.0` (proposta). A `v1.0.0` marca a entrega final.
+- **Pull requests:** 9 integrados, numerados entre #20 e #29.
+  - Revisados por outro integrante: #22 e #23 (Albert, aprovados pelo SM) e #28 (SM, aprovado por Albert).
+  - Integrados pelo próprio autor, sem revisão: 6 do SM no Sprint 1 e o #29 de JV no Sprint 2.
+- **Sprint 3, sem PR:** com 2 integrantes, os commits foram direto na `main`, verificados pelo CI (seção 8.3).
+- **Tags:** `v0.1.0` na proposta (16/11), `v0.2.0` no marco intermediário (23/11) e `v1.0.0` na entrega final.
 
-> **A completar:** tag `v0.2.0`. Registrar com honestidade que parte dos PRs foi integrada sem revisão de outro integrante e que, na reta final, com 2 integrantes, os commits foram direto na `main` com o CI como verificação.
+A revisão por pares foi o ponto mais fraco do processo. A regra "ninguém aprova o próprio código" só foi cumprida em 3 dos 9 PRs, e não houve PR no Sprint 3.
 
-### 8.2 Sprints
+### 8.2 Contribuição de cada integrante
+
+| Integrante | Commits sem merge | O que fez |
+|---|---|---|
+| `@joaodevlopes` (SM) | 39 | Código, testes, CI, ADRs, diagramas de classes, sequência e pacotes, sprints e relatório |
+| `@Kerlon-Willian` (PO) | 0 | Backlog e quadro (GitHub Projects), estudo e apresentação do State e dos requisitos, revisão do relatório |
+| `@Albert2145` (saiu no Sprint 3) | 2 | Histórias de usuário, casos de uso e sua descrição, diagramas de casos de uso e de estados, revisão do PR #28 |
+| `@jvcalves2005-sudo` (saiu no Sprint 3) | 3 (2 com o nome "João Victor") | Diagrama de classes do domínio (PR #29) |
+
+### 8.3 Sprints e retrospectivas
 
 | Sprint | Período | Objetivo | Registro |
 |---|---|---|---|
-| 1 | 02/11 a 16/11 | Proposta: requisitos, casos de uso, arquitetura, base do código | [`sprint-1.md`](../sprints/sprint-1.md) |
-| 2 | 17/11 a 23/11 | Marco intermediário: Swagger, diagrama de classes, quadro organizado | A completar |
-| 3 | 24/11 a 07/12 | Entrega final: padrões, busca, cancelamento, avaliações, avisos, UML e relatório | A completar |
+| 1 | 02/11 a 16/11 | Proposta: requisitos, casos de uso, arquitetura e base do código | [`sprint-1.md`](../sprints/sprint-1.md) |
+| 2 | 17/11 a 23/11 | Marco intermediário: Sprint 1 registrado, backlog priorizado, diagrama de classes | [`sprint-2.md`](../sprints/sprint-2.md) |
+| 3 | 24/11 a 07/12 | Entrega final: padrões, busca, cancelamento, avaliações, avisos, UML, qualidade e relatório | [`sprint-3.md`](../sprints/sprint-3.md) |
 
-O quadro do GitHub Projects ("Caronas - Quadro do time") tem as colunas Backlog, A fazer, Fazendo, Em revisão e Feito, com cada tarefa atribuída a um integrante.
+Cada registro tem as tarefas com responsável e situação, as reuniões e a retrospectiva (o que funcionou, o que não funcionou e o que mudar).
+
+Principais ajustes entre os sprints:
+- **Depois do Sprint 1:** PR do SM só com aprovação de outro integrante; nada direto na `main`; prazo em cada tarefa. A primeira regra foi cumprida no PR #28. A segunda foi quebrada no Sprint 3, de forma registrada.
+- **Depois do Sprint 2:** planejar no primeiro dia e começar pelo código dos padrões. O código veio primeiro, mas o planejamento só aconteceu em 01/12, depois da saída de 2 integrantes.
+
+O quadro do GitHub Projects ("Caronas - Quadro do time") tem as colunas Backlog, A fazer, Fazendo, Em revisão e Feito, com cada tarefa atribuída a um integrante. O PO priorizou o backlog no Sprint 2.
 
 ---
 
 ## 9. CI/CD
 
-O GitHub Actions (`.github/workflows/`) roda a cada push na `main` e a cada pull request:
+O GitHub Actions (`.github/workflows/ci.yml`) roda a cada push na `main` e a cada pull request:
 
 1. Baixa o código e instala o Java 21 (Temurin), com cache do Maven.
-2. Executa `mvn -B verify`, que compila, roda os 137 testes, mede a cobertura com o JaCoCo (o build falha abaixo de 70%) e aplica o Checkstyle.
-3. Guarda o relatório de cobertura como artefato da execução.
+2. Executa `mvn -B verify`. Ele compila, roda os 138 testes, mede a cobertura com o JaCoCo e aplica Checkstyle, PMD e CPD.
+3. Guarda o relatório de cobertura como artefato da execução, para baixar pelo GitHub.
 
-> **A completar:** proteção da `main` exigindo CI verde antes do merge.
+O build falha se algum teste quebrar, se a cobertura de `entity` e `service` ficar abaixo de 70% ou se houver qualquer aviso do Checkstyle, do PMD ou do CPD. Todas as execuções da versão final passaram.
+
+A `main` não foi protegida no GitHub (issue #3). Nos Sprints 1 e 2, por esquecimento. No Sprint 3, com 2 integrantes e sem revisores, exigir PR aprovado travaria todos os envios. Por isso o CI não impede o merge: ele avisa, e a equipe só seguia com o build verde.
 
 ---
 
 ## 10. Uso de IA
 
-> **A completar:** registro de prompts (ferramenta e versão), 3 casos em que a IA errou e como a equipe corrigiu, e a avaliação do code review feito por IA. Base: [`docs/ia/registro-de-prompts.md`](../ia/registro-de-prompts.md).
+### 10.1 Ferramenta e registro de prompts
+
+- **Ferramenta:** Claude Code (Anthropic), com o modelo Claude Opus 5.5, usado no terminal e no aplicativo para desktop, dentro do repositório.
+- **Registro completo:** [`docs/ia/registro-de-prompts.md`](../ia/registro-de-prompts.md), com data, integrante, prompt resumido, resultado e se foi aceito, corrigido ou rejeitado.
+- **Cuidados:** nenhuma credencial, senha ou dado pessoal foi passado à IA. Os ids de usuário do sistema são fictícios ("ana", "bruno").
+
+Resumo dos usos:
+
+| Fase | Para que a IA foi usada | Resultado |
+|---|---|---|
+| Sprint 1 | Estrutura inicial (Maven, CI, Checkstyle) e primeira versão do domínio com TDD | Aceito |
+| Sprint 1 | Arquitetura com Javalin, hexagonal e SQLite | Rejeitado depois: trocado por Spring Boot em camadas (caso 1 abaixo) |
+| Sprint 1 | Reescrita em Spring Boot, Swagger e scripts de demonstração | Aceito, com revisão do SM |
+| Sprint 2 | Explicação do fluxo da requisição para estudo, e diagrama para a reunião | O primeiro diagrama foi rejeitado por ter informação demais; o SM pediu uma versão simples |
+| Sprint 2 | Conferir se o diagrama de classes do PR #29 batia com o código | 3 diferenças apontadas; JV corrigiu |
+| Sprint 3 | Plano da reta final e implementação dos padrões, da busca, do cancelamento e das avaliações | Aceito depois dos testes; 2 erros corrigidos (casos 2 e 3) |
+| Sprint 3 | Diagramas UML, métricas, registros de sprint e primeira versão deste relatório | Aceito, com revisão da equipe |
+
+### 10.2 Casos em que a IA errou
+
+**Caso 1: arquitetura inadequada para a equipe.**
+- **O que a IA gerou:** a base do projeto, montada com a IA no início do Sprint 1, usava Javalin sem Spring, arquitetura hexagonal e SQLite com SQL escrito à mão (ADRs 001 a 003). Tecnicamente funcionava e os testes passavam.
+- **O problema:** era uma solução inadequada ao contexto. A equipe não conseguia explicar a montagem manual das dependências nem as portas e adaptadores, e o enunciado exige que cada integrante explique e altere o próprio código na defesa.
+- **Como a equipe percebeu:** a equipe conhecia Spring Boot, mas tinha dificuldade para explicar e manter a montagem feita à mão (contexto do ADR 004). A troca foi decidida na call de 15/11.
+- **Correção:** troca para Spring Boot em camadas e H2 com JPA, registrada nos ADRs 004 a 006, que substituem os anteriores.
+
+**Caso 2: método com responsabilidades demais e regra duplicada.**
+- **O que a IA gerou:** `AvaliacaoService.avaliar(caronaId, avaliadorId, avaliadoId, nota, comentario)`, com 4 textos soltos e todas as validações num método só (complexidade ciclomática 12). O construtor da `Avaliacao` tinha o mesmo problema.
+- **O problema:** violação do princípio de responsabilidade única e do KISS: um método difícil de ler e de testar. Com 4 textos seguidos, trocar avaliador por avaliado na chamada compilaria sem erro.
+- **Como a equipe percebeu:** o PMD apontou `CyclomaticComplexity` e `UseObjectForClearerAPI` na primeira análise.
+- **Correção:** objeto de parâmetro `NovaAvaliacao` e validações separadas em métodos menores (commit `6c676dc`).
+
+**Caso 3: dependência escondida do id gerado pelo banco.**
+- **O que a IA gerou:** para achar os participantes da viagem, o `AvaliacaoService` buscava os pedidos com `carona.getId()`, e não com o `caronaId` recebido na requisição.
+- **O problema:** o método dependia de a carona já ter um id gerado pelo banco. Com uma carona criada em memória, como nos testes unitários, ninguém era considerado participante, e todas as avaliações eram recusadas.
+- **Como a equipe percebeu:** 8 dos 11 testes do `AvaliacaoServiceTest` falharam na primeira execução ("Só quem participou da viagem pode avaliar").
+- **Correção:** usar o `caronaId` recebido, que é o mesmo valor que a requisição informa, antes do commit `bf81706`.
+
+### 10.3 Testes e responsabilidade
+
+Os testes foram escritos a partir dos critérios de aceitação das histórias de usuário (seção 2), e cada critério virou ao menos um teste com nome em português que descreve a regra, como `soDepoisQueAViagemTermina` e `passageiroNaoAvaliaOutroPassageiro`.
+
+> **A completar pela equipe:** quais testes cada integrante escreveu ou reescreveu à mão e como conferiu os testes gerados com a IA. O enunciado exige que os testes que validam código gerado por IA sejam elaborados e compreendidos pela equipe.
+
+### 10.4 IA como revisora
+
+Ao final do Sprint 3, a IA fez um code review do projeto inteiro. Avaliação de cada apontamento:
+
+| Apontamento da IA | Avaliação da equipe | O que foi feito |
+|---|---|---|
+| Duas aprovações ao mesmo tempo da última vaga podem passar do número de vagas, porque nada impede duas gravações simultâneas da mesma carona | Faz sentido | Implementado: `@Version` na `Carona` (trava otimista); o conflito responde HTTP 409 |
+| As exceções não declaram `serialVersionUID` | Faz sentido, impacto baixo | Implementado |
+| Os avisos são publicados dentro da transação: se ela falhar depois, o e-mail já terá saído | Faz sentido | Não implementado. A publicação é o último passo de cada método, então o risco é pequeno. A solução seria publicar só depois do commit (`@TransactionalEventListener`). Fica como trabalho futuro. |
+| A busca carrega todas as caronas abertas e filtra a rota em memória | Faz sentido em escala | Não implementado. Para o volume do trabalho (RNF2), basta. Com muitas caronas, a busca pela parada deveria ir para o banco. |
+| O critério `avaliacao` faz uma consulta de média por motorista | Faz sentido | Atenuado: a média de cada motorista é calculada uma vez por busca e guardada. Uma consulta agrupada seria melhor. |
+| Qualquer pessoa pode agir em nome de outra, porque o id vai no JSON | Faz sentido | Fora do escopo: o sistema não tem login. Está nas conclusões como trabalho futuro. |
+| Validar as entradas com Bean Validation (`@NotBlank`, `@Min`) nos DTOs | Falso alarme para este projeto | Não implementado. As regras ficam no domínio (RNF4) e valem para qualquer entrada, não só para a API. Repetir nos DTOs duplicaria as regras. |
+| A `Carona` tem métodos demais (*God class*) | Falso alarme | Mantido: é a raiz do agregado, e cada método de ação tem complexidade 1, porque só repassa ao State. |
+
+A revisão acertou nos riscos de concorrência e de escala, que a equipe não tinha considerado. Errou ao tratar decisões de projeto (regras no domínio, agregado com muitos métodos pequenos) como defeitos, porque não levou em conta os requisitos não funcionais.
 
 ---
 
 ## 11. Conclusões e lições aprendidas
 
-> **A completar** pela equipe. Pontos já identificados:
-> - A troca de tecnologia no meio do Sprint 1 custou tempo, mas deixou o código explicável para todos.
-> - A saída de 2 integrantes no Sprint 2 concentrou o trabalho. Teria sido melhor redistribuir as tarefas mais cedo.
-> - Padrões aplicados a problemas concretos (estados, critérios, avisos) foram mais fáceis de justificar do que padrões escolhidos antes do problema aparecer.
-> - Trabalho futuro: login com token no lugar do id no JSON e e-mail real no lugar do simulado.
+O sistema final cumpre os requisitos mínimos do enunciado:
+- 8 funcionalidades, sendo 6 com regra de negócio não trivial.
+- Persistência isolada por Repository.
+- 4 padrões GoF de 2 categorias, cada um aplicado a um problema concreto do código.
+- 3 ADRs em vigor.
+- Os diagramas UML exigidos, de acordo com o código.
+- 138 testes, com 98% de cobertura no domínio.
+- CI com build, testes, cobertura, Checkstyle, PMD e detecção de duplicação.
+
+**Lições aprendidas:**
+- **Padrão vem do problema.** O State e o Strategy foram fáceis de justificar porque o problema já estava no código (o `if` de estado repetido e a ordenação fixa). O Strategy se pagou na prática: o critério por avaliação entrou depois e não mudou o `BuscaService`.
+- **Ferramenta de análise ensina.** O PMD apontou um método de complexidade 12 que parecia normal na leitura. A métrica tornou o problema visível e a correção, objetiva.
+- **Escolha técnica tem que caber na equipe.** A arquitetura hexagonal era mais elegante, mas uma equipe que não explica o próprio código não cumpre o objetivo do trabalho. Trocar no meio do Sprint 1 custou tempo e foi a decisão certa.
+- **Processo depende de redistribuir cedo.** Tarefas paradas só foram redistribuídas no fim dos sprints, e a saída de 2 integrantes concentrou o código numa pessoa e eliminou a revisão por pares.
+- **IA acelera, mas a responsabilidade é da equipe.** A IA errou nos 3 casos da seção 10; os 3 foram pegos por reunião, ferramenta de análise e teste. Sem testes e sem PMD, os casos 2 e 3 teriam passado.
+
+**Trabalho futuro:**
+- Login com token no lugar do id no JSON.
+- Publicar os avisos só depois do commit da transação.
+- Busca por parada direto no banco.
+- E-mail real no lugar do simulado: só o `EmailAdapter` muda.
+
+> **A completar pela equipe:** lições pessoais de cada integrante, se quiserem.
 
 ---
 

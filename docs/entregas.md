@@ -98,7 +98,7 @@ Para cada padrão, documentar: problema, por que foi escolhido, alternativas, co
 | [x] | Observer | comportamental | avisos de aprovação, recusa e cancelamento | Publicação |
 | [x] | Adapter | estrutural | API de mapas simulada | Publicação |
 | [x] | Repository | extra | persistência | SM |
-| [ ] | 3 princípios SOLID com trecho real, problema evitado e benefício | relatório | Todos |
+| [x] | 3 princípios SOLID com trecho real, problema evitado e benefício | relatório | Todos |
 
 ## 5. Testes
 
@@ -109,7 +109,7 @@ Para cada padrão, documentar: problema, por que foi escolhido, alternativas, co
 | [x] | Testes de integração dos fluxos principais | Todos |
 | [x] | Uso de mocks | Todos |
 | [x] | TDD com commits `test:` antes de `feat:` | SM e Busca |
-| [ ] | Relatório do JaCoCo incluído na entrega | Busca |
+| [x] | Relatório do JaCoCo incluído na entrega | Busca |
 
 ## 6. Versionamento e processo
 
@@ -121,9 +121,9 @@ Para cada padrão, documentar: problema, por que foi escolhido, alternativas, co
 | [ ] | Proteção da `main` com PR aprovado e CI verde | SM |
 | [ ] | Todo código entra por PR revisado por outra pessoa | Todos |
 | [ ] | Tags `v0.1.0`, `v0.2.0` e `v1.0.0` | SM |
-| [ ] | Quadro com tarefas atribuídas | PO |
-| [ ] | 3 sprints registrados | SM |
-| [ ] | Retrospectiva de cada sprint | SM |
+| [x] | Quadro com tarefas atribuídas | PO |
+| [x] | 3 sprints registrados | SM |
+| [x] | Retrospectiva de cada sprint | SM |
 
 ## 7. Qualidade de código
 
@@ -131,8 +131,8 @@ Para cada padrão, documentar: problema, por que foi escolhido, alternativas, co
 |---|---|---|
 | [x] | Linter (Checkstyle) no build | SM |
 | [ ] | SonarCloud, se possível | Publicação |
-| [ ] | Métricas iniciais: complexidade, tamanho, duplicação e cobertura | Publicação |
-| [ ] | Code smells corrigidos, com antes e depois | Publicação |
+| [x] | Métricas iniciais: complexidade, tamanho, duplicação e cobertura | Publicação |
+| [x] | Code smells corrigidos, com antes e depois | Publicação |
 
 ## 8. CI/CD (bônus de até 5%)
 
@@ -146,26 +146,26 @@ Para cada padrão, documentar: problema, por que foi escolhido, alternativas, co
 | Feito | Item | Onde fica | Responsável |
 |---|---|---|---|
 | [ ] | Prompts registrados em cada PR | PRs | Todos |
-| [ ] | Anexo com prompts, ferramenta e versão | `docs/ia/registro-de-prompts.md` | Busca |
-| [ ] | 3 casos em que a IA errou e como a equipe corrigiu | `docs/ia/registro-de-prompts.md` | Busca |
-| [ ] | Code review feito por IA e avaliação dele | `docs/ia/` | SM |
+| [x] | Anexo com prompts, ferramenta e versão | `docs/ia/registro-de-prompts.md` | Busca |
+| [x] | 3 casos em que a IA errou e como a equipe corrigiu | `docs/ia/registro-de-prompts.md` | Busca |
+| [x] | Code review feito por IA e avaliação dele | `docs/ia/` | SM |
 
 ## 10. Relatório técnico
 
 | Feito | Seção | Responsável |
 |---|---|---|
-| [ ] | 1. Introdução, com divisão de responsabilidades | Busca |
-| [ ] | 2. Requisitos | PO |
-| [ ] | 3. Modelagem UML | Publicação |
-| [ ] | 4. Arquitetura e ADRs | SM |
-| [ ] | 5. Princípios e padrões | Todos |
-| [ ] | 6. Testes | Busca |
-| [ ] | 7. Qualidade de código | Publicação |
-| [ ] | 8. Versionamento e processo | SM |
-| [ ] | 9. CI/CD | SM |
-| [ ] | 10. Uso de IA | Busca |
+| [x] | 1. Introdução, com divisão de responsabilidades | Busca |
+| [x] | 2. Requisitos | PO |
+| [x] | 3. Modelagem UML | Publicação |
+| [x] | 4. Arquitetura e ADRs | SM |
+| [x] | 5. Princípios e padrões | Todos |
+| [x] | 6. Testes | Busca |
+| [x] | 7. Qualidade de código | Publicação |
+| [x] | 8. Versionamento e processo | SM |
+| [x] | 9. CI/CD | SM |
+| [x] | 10. Uso de IA | Busca |
 | [ ] | 11. Conclusões e lições aprendidas | Todos |
-| [ ] | 12. Referências | Busca |
+| [x] | 12. Referências | Busca |
 
 ## 11. Defesa oral
 
