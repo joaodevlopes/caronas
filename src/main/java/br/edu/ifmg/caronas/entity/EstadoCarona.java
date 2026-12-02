@@ -10,8 +10,8 @@ public enum EstadoCarona {
     ABERTA("aberta", new EstadoAberta()),
     LOTADA("lotada", new EstadoLotada()),
     EM_ANDAMENTO("em andamento", new EstadoEmAndamento()),
-    CONCLUIDA("concluída", new EstadoEncerrada()),
-    CANCELADA("cancelada", new EstadoEncerrada());
+    CONCLUIDA("concluída", new EstadoConcluida()),
+    CANCELADA("cancelada", new EstadoCancelada());
 
     private final String descricao;
     private final EstadoDaCarona regras;

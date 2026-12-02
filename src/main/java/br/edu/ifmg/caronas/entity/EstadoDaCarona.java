@@ -20,6 +20,13 @@ public abstract class EstadoDaCarona {
         return false;
     }
 
+    /**
+     * Diz se os participantes podem se avaliar neste estado.
+     */
+    public boolean aceitaAvaliacoes() {
+        return false;
+    }
+
     void ocuparVaga(Carona carona) {
         throw new RegraVioladaException("A carona está " + carona.getEstado().getDescricao() + ".");
     }

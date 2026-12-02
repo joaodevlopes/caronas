@@ -121,6 +121,13 @@ public class Carona {
     }
 
     /**
+     * Diz se os participantes podem se avaliar agora (só depois da viagem).
+     */
+    public boolean aceitaAvaliacoes() {
+        return estado.regras().aceitaAvaliacoes();
+    }
+
+    /**
      * Texto curto para avisos, como "Neves para Centro, 20/11 às 07:00".
      */
     public String resumo() {

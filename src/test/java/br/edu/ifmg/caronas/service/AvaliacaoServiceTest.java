@@ -61,7 +61,7 @@ class AvaliacaoServiceTest {
         Solicitacao carla = aprovado("carla");
         Solicitacao davi = new Solicitacao(caronaDaAna, "davi");
         davi.recusar();
-        when(caronas.findById("c1")).thenReturn(Optional.of(caronaDaAna));
+        lenient().when(caronas.findById("c1")).thenReturn(Optional.of(caronaDaAna));
         lenient().when(solicitacoes.findByCaronaId("c1")).thenReturn(List.of(bruno, carla, davi));
     }
 

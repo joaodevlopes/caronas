@@ -28,7 +28,8 @@ public class BuscaController {
     @GetMapping("/caronas/busca")
     @Operation(summary = "Busca caronas que passam pela origem e depois pelo destino",
             description = "Só mostra caronas ABERTAS. Ordena por: horario (padrão, sai mais cedo primeiro), "
-                    + "vagas (mais vagas livres primeiro) ou paradas (menos paradas primeiro).")
+                    + "vagas (mais vagas livres primeiro), paradas (menos paradas primeiro) ou avaliacao "
+                    + "(motorista com maior média primeiro).")
     public List<CaronaResponse> buscar(
             @Parameter(example = "Venda Nova") @RequestParam String origem,
             @Parameter(example = "Centro") @RequestParam String destino,
