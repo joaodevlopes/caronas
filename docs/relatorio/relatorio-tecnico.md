@@ -17,7 +17,7 @@ A Plataforma de Caronas (sistema 6 da lista do enunciado) liga motoristas que t�
 - O passageiro busca caronas que passem pela origem dele e, depois, pelo destino, e escolhe como ordenar o resultado.
 - O passageiro pede uma vaga, e o motorista aprova ou recusa.
 - Os dois podem desistir antes da viagem: o motorista cancela a carona, e o passageiro cancela o pedido.
-- O motorista inicia e conclui a viagem.
+- O motorista inicia e conclui a viagem. Depois dela, passageiro e motorista se avaliam com notas de 1 a 5.
 - Cada ação gera um aviso para a pessoa envolvida.
 
 ### 1.2 Escopo
@@ -34,9 +34,8 @@ Funcionalidades entregues:
 | 4 | Aprovar ou recusar pedido | Só o motorista da carona; aprovar ocupa vaga e lota a carona na última vaga |
 | 5 | Cancelar carona ou pedido | Só antes da viagem; cancelar a carona cancela os pedidos; desistir de pedido aprovado devolve a vaga e reabre a carona |
 | 6 | Iniciar e concluir viagem | Ciclo de vida controlado pelo padrão State |
-| 7 | Avisos | Gerados por eventos (padrão Observer) e enviados por e-mail simulado (padrão Adapter) |
-
-> **A completar:** decidir se a avaliação de participantes (história H9) entra no código ou fica registrada como trabalho futuro.
+| 7 | Avaliar participante | Só depois da viagem concluída; só quem participou; passageiro avalia o motorista e o motorista avalia passageiros; uma vez por pessoa em cada viagem |
+| 8 | Avisos | Gerados por eventos (padrão Observer) e enviados por e-mail simulado (padrão Adapter) |
 
 ### 1.3 Equipe e responsabilidades
 
@@ -65,7 +64,7 @@ Os requisitos completos estão em [`docs/requisitos/historias-de-usuario.md`](..
 | H6 | Como usuário, quero acompanhar o estado da carona | Alta | Entregue |
 | H7 | Como motorista, quero cancelar uma carona | Média | Entregue |
 | H8 | Como passageiro, quero cancelar minha participação | Média | Entregue |
-| H9 | Como participante, quero avaliar os outros depois da viagem | Média | A completar |
+| H9 | Como participante, quero avaliar os outros depois da viagem | Média | Entregue |
 
 Cada história tem critérios de aceitação no arquivo de requisitos. Os critérios viraram testes: por exemplo, o critério "não posso pedir vaga em carona lotada" é o teste `naoPermitePedirVagaEmCaronaLotada` em `SolicitacaoServiceTest`.
 
@@ -75,7 +74,7 @@ Cada história tem critérios de aceitação no arquivo de requisitos. Os crité
 |---|---|---|
 | RNF1 | Persistência | Banco H2 em arquivo (`dados/caronas.mv.db`) |
 | RNF2 | Busca em menos de 1 segundo com 1.000 caronas | Consulta só caronas abertas (`findByEstado`) e filtra em memória. Não foi medido com carga |
-| RNF3 | Pelo menos 70% de cobertura de linhas em `entity` e `service` | Regra do JaCoCo no build. Hoje: 97,8% em `entity` e 100% em `service` |
+| RNF3 | Pelo menos 70% de cobertura de linhas em `entity` e `service` | Regra do JaCoCo no build. Hoje: 98,1% em `entity` e 100% em `service` |
 | RNF4 | Regras independentes da API e do banco | Regras nas entidades e services; trocar o banco é mudar `application.properties` |
 | RNF5 | Rodar sem instalar banco | H2 embutido; só JDK 21 e Maven |
 | RNF6 | Erros claros | `TratamentoDeErros` responde 400, 403 ou 404 com mensagem em português |
@@ -176,8 +175,8 @@ São 4 padrões GoF de 2 categorias (3 comportamentais e 1 estrutural), mais o R
 
 | Padrão | Categoria | Problema | Solução | Onde está | Consequências |
 |---|---|---|---|---|---|
-| **State** | Comportamental | O que a carona pode fazer depende do estado. Com 5 estados e 5 ações, a `Carona` teria um `if (estado == ...)` em cada método, e cada estado novo exigiria mexer em todos. | Cada estado é uma classe que sobrescreve só as ações permitidas. A `Carona` repassa a ação para `estado.regras()`. | `entity/EstadoDaCarona` e subclasses `EstadoAberta`, `EstadoLotada`, `EstadoEmAndamento`, `EstadoEncerrada`; `EstadoCarona.regras()` | Regras de cada estado num lugar só e testadas separadamente (`EstadosDaCaronaTest`). Custo: 5 classes a mais. |
-| **Strategy** | Comportamental | A busca ordena de jeitos diferentes. Com `switch` no service, cada critério novo obrigaria a mudar o `BuscaService`. | Interface `CriterioDeOrdenacao` com um comparador. Cada critério é um `@Component`, e o service escolhe pelo nome. | `service/busca/`: `PorHorario`, `PorVagasLivres`, `PorMenosParadas`; `BuscaService` | Critério novo = classe nova, sem tocar no service nem no controller. A lista de critérios aceitos aparece sozinha na mensagem de erro. |
+| **State** | Comportamental | O que a carona pode fazer depende do estado. Com 5 estados e 5 ações, a `Carona` teria um `if (estado == ...)` em cada método, e cada estado novo exigiria mexer em todos. | Cada estado é uma classe que sobrescreve só as ações permitidas. A `Carona` repassa a ação para `estado.regras()`. | `entity/EstadoDaCarona` e subclasses `EstadoAberta`, `EstadoLotada`, `EstadoEmAndamento`, `EstadoConcluida`, `EstadoCancelada`; `EstadoCarona.regras()` | Regras de cada estado num lugar só e testadas separadamente (`EstadosDaCaronaTest`). A avaliação entrou depois: bastou o `EstadoConcluida` dizer que aceita avaliações. Custo: 6 classes a mais. |
+| **Strategy** | Comportamental | A busca ordena de jeitos diferentes. Com `switch` no service, cada critério novo obrigaria a mudar o `BuscaService`. | Interface `CriterioDeOrdenacao` com um comparador. Cada critério é um `@Component`, e o service escolhe pelo nome. | `service/busca/`: `PorHorario`, `PorVagasLivres`, `PorMenosParadas`, `PorMelhorAvaliado`; `BuscaService` | Critério novo = classe nova, sem tocar no service nem no controller. Foi assim com `PorMelhorAvaliado`, criado depois da busca pronta. A lista de critérios aceitos aparece sozinha na mensagem de erro. |
 | **Observer** | Comportamental | Cada ação precisa avisar alguém (motorista ou passageiro). Chamar o e-mail direto nos services amarraria as regras ao meio de aviso. | Os services só publicam um `EventoDaCarona`. O `PublicadorDeEventos` repassa a todos os `OuvinteDeEventos`. | `service/evento/`: `PublicadorDeEventos`, `OuvinteDeEventos`, `CaixaDeAvisos`, `AvisoPorEmail` | Um aviso novo (SMS) é um ouvinte novo. Se um ouvinte falha, os outros continuam e a ação não é desfeita. Custo: o fluxo fica menos visível ao ler só o service. |
 | **Adapter** | Estrutural | O serviço de e-mail tem outra interface: pede endereço em vez de id, HTML em vez de texto e responde com código numérico. | `EmailAdapter` implementa o nosso `Notificador` e traduz para `ServicoDeEmailSimulado`. | `externo/EmailAdapter`, `externo/ServicoDeEmailSimulado`, `service/evento/Notificador` | Trocar o provedor de e-mail muda só o adaptador. O código de erro vira exceção, que é como o resto do sistema trata falhas. |
 | **Repository** | Extra (persistência) | As regras não podem depender do SQL nem do banco escolhido. | Interfaces `JpaRepository`; o Spring Data gera o SQL. | `repository/` | Testes de service usam mocks dos repositories, sem banco. |
@@ -214,7 +213,7 @@ public BuscaService(CaronaRepository caronas, List<CriterioDeOrdenacao> criterio
 ```
 
 - **Problema evitado:** um `switch` que cresce e quebra quando alguém esquece um caso.
-- **Benefício:** para ordenar por "mais tarde", basta criar `PorHorarioMaisTarde implements CriterioDeOrdenacao` com `@Component`.
+- **Benefício:** o critério `avaliacao` (`PorMelhorAvaliado`) foi criado depois da busca pronta, e o `BuscaService` não mudou nenhuma linha.
 
 **L: substituição de Liskov.** A `Carona` não sabe qual estado está usando:
 
@@ -226,7 +225,7 @@ public void ocuparVaga() {
 ```
 
 - **Problema evitado:** código que testa o tipo do estado antes de chamar.
-- **Benefício:** qualquer subclasse de `EstadoDaCarona` funciona no lugar de outra. `EstadoEncerrada` serve para CONCLUIDA e CANCELADA sem nenhum `if`.
+- **Benefício:** qualquer subclasse de `EstadoDaCarona` funciona no lugar de outra. `EstadoCancelada` não sobrescreve nenhum método e mesmo assim cumpre o contrato: recusa tudo com a mensagem certa.
 
 **D: inversão de dependência.** O ouvinte de e-mail depende de uma interface nossa, e não do serviço de e-mail:
 
@@ -253,12 +252,12 @@ public AvisoPorEmail(Notificador notificador) {
 
 | Tipo | Classes | O que cobre |
 |---|---|---|
-| Unitário de entidade | `CaronaTest`, `EstadosDaCaronaTest`, `RotaTest`, `VagasTest`, `SolicitacaoTest` | Regras de cada objeto e cada estado |
-| Unitário de service, com mocks | `CaronaServiceTest`, `SolicitacaoServiceTest`, `BuscaServiceTest`, `EventosTest` | Regras com mais de um objeto, com repositories e eventos simulados |
+| Unitário de entidade | `CaronaTest`, `EstadosDaCaronaTest`, `RotaTest`, `VagasTest`, `SolicitacaoTest`, `AvaliacaoTest` | Regras de cada objeto e cada estado |
+| Unitário de service, com mocks | `CaronaServiceTest`, `SolicitacaoServiceTest`, `BuscaServiceTest`, `AvaliacaoServiceTest`, `EventosTest` | Regras com mais de um objeto, com repositories e eventos simulados |
 | Integração com banco | `RepositoriosTest` | Gravar e ler no H2 com JPA |
-| Integração da API | `CaronaControllerTest`, `DocumentacaoApiTest` | Fluxos completos por HTTP: publicar, buscar, pedir, aprovar, desistir, cancelar, iniciar, concluir e avisos |
+| Integração da API | `CaronaControllerTest`, `DocumentacaoApiTest` | Fluxos completos por HTTP: publicar, buscar, pedir, aprovar, desistir, cancelar, iniciar, concluir, avaliar e avisos |
 
-- **Total:** 117 testes, todos passando.
+- **Total:** 137 testes, todos passando.
 - **Cobertura de linhas (JaCoCo):** 97,8% em `entity` e 100% em `service`, contra 70% exigidos. O build falha se ficar abaixo disso. O relatório fica em `target/site/jacoco/index.html` e é guardado pelo CI a cada execução.
 - **Mocks:** Mockito nos repositories, no `PublicadorDeEventos`, no `Notificador` e no `ServicoDeEmailSimulado`. O `Clock` fixo serve de stub para a regra "horário no futuro".
 - **TDD:** no histórico, o commit `test:` vem antes do `feat:` em cada módulo. Exemplos:
@@ -269,6 +268,7 @@ public AvisoPorEmail(Notificador notificador) {
 | `55aab06` test: pedir vaga, aprovar ou recusar e publicar carona | `28bb607` feat: adiciona pedido de vaga, aprovação, recusa e publicação inicial |
 | `409ceb7` test: regras e fluxo da API nas camadas do Spring Boot | `29420de` feat: reescreve o sistema em Spring Boot |
 | `de5a1dc` test: estados da carona, cancelamento, busca ordenada e avisos | `9cc93e2` feat: padrões State, Strategy, Observer e Adapter |
+| `fd1e1e9` test: avaliação de participante e busca pelo motorista mais bem avaliado | `bf81706` feat: avaliação de participantes |
 
 > **A completar:** imagem da página do JaCoCo no anexo.
 
@@ -300,7 +300,7 @@ public AvisoPorEmail(Notificador notificador) {
 |---|---|---|---|
 | 1 | 02/11 a 16/11 | Proposta: requisitos, casos de uso, arquitetura, base do código | [`sprint-1.md`](../sprints/sprint-1.md) |
 | 2 | 17/11 a 23/11 | Marco intermediário: Swagger, diagrama de classes, quadro organizado | A completar |
-| 3 | 24/11 a 07/12 | Entrega final: padrões, busca, cancelamento, avisos, UML e relatório | A completar |
+| 3 | 24/11 a 07/12 | Entrega final: padrões, busca, cancelamento, avaliações, avisos, UML e relatório | A completar |
 
 O quadro do GitHub Projects ("Caronas - Quadro do time") tem as colunas Backlog, A fazer, Fazendo, Em revisão e Feito, com cada tarefa atribuída a um integrante.
 
@@ -311,7 +311,7 @@ O quadro do GitHub Projects ("Caronas - Quadro do time") tem as colunas Backlog,
 O GitHub Actions (`.github/workflows/`) roda a cada push na `main` e a cada pull request:
 
 1. Baixa o código e instala o Java 21 (Temurin), com cache do Maven.
-2. Executa `mvn -B verify`, que compila, roda os 117 testes, mede a cobertura com o JaCoCo (o build falha abaixo de 70%) e aplica o Checkstyle.
+2. Executa `mvn -B verify`, que compila, roda os 137 testes, mede a cobertura com o JaCoCo (o build falha abaixo de 70%) e aplica o Checkstyle.
 3. Guarda o relatório de cobertura como artefato da execução.
 
 > **A completar:** proteção da `main` exigindo CI verde antes do merge.
@@ -330,7 +330,7 @@ O GitHub Actions (`.github/workflows/`) roda a cada push na `main` e a cada pull
 > - A troca de tecnologia no meio do Sprint 1 custou tempo, mas deixou o código explicável para todos.
 > - A saída de 2 integrantes no Sprint 2 concentrou o trabalho. Teria sido melhor redistribuir as tarefas mais cedo.
 > - Padrões aplicados a problemas concretos (estados, critérios, avisos) foram mais fáceis de justificar do que padrões escolhidos antes do problema aparecer.
-> - Trabalho futuro: login com token no lugar do id no JSON, avaliação de participantes e e-mail real no lugar do simulado.
+> - Trabalho futuro: login com token no lugar do id no JSON e e-mail real no lugar do simulado.
 
 ---
 

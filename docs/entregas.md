@@ -81,7 +81,7 @@ Diagramas de classes e de sequência precisam bater com o código, porque o prof
 | [x] | Buscar carona por rota, com TDD | Busca | E1 e E2 |
 | [x] | Solicitar, aprovar e recusar vaga | SM | E2 |
 | [x] | Estados da carona e cancelamento | PO | E1 e E2 |
-| [ ] | Avaliar participante | Busca | E3 |
+| [x] | Avaliar participante | Busca | E3 |
 | [x] | Persistência isolada por Repository, com Spring Data JPA e H2 | SM | E1 |
 | [x] | API web com tratamento de erros | Todos | E1 a E3 |
 

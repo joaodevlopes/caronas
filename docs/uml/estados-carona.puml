@@ -29,14 +29,14 @@ Aberta : aparece na busca
 Lotada : não aceita pedido de vaga
 Lotada : não aparece na busca
 EmAndamento : ninguém entra nem sai
-Concluida : nenhuma ação permitida
+Concluida : permite avaliar os participantes
 Cancelada : nenhuma ação permitida
 
 note bottom of EmAndamento
   No código, cada estado é uma classe (padrão State):
   Aberta = EstadoAberta, Lotada = EstadoLotada,
   Em andamento = EstadoEmAndamento,
-  Concluída e Cancelada = EstadoEncerrada.
+  Concluída = EstadoConcluida, Cancelada = EstadoCancelada.
   Ação não permitida responde HTTP 400 com o motivo.
 end note
 

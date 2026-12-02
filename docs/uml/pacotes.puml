@@ -50,7 +50,8 @@ externo ..> evento : <<implementa Notificador>>
 
 note right of controller
   Recebe HTTP e devolve JSON.
-  Caronas, pedidos, busca e avisos.
+  Caronas, pedidos, busca, avisos
+  e avaliações.
 end note
 
 note right of service

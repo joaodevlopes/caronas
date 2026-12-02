@@ -45,8 +45,9 @@ Controller --> Passageiro : 200 + lista em JSON
 
 note right of Criterio
   Padrão Strategy. Quem responde é
-  PorHorario, PorVagasLivres ou
-  PorMenosParadas, conforme ordenarPor.
+  PorHorario, PorVagasLivres,
+  PorMenosParadas ou PorMelhorAvaliado,
+  conforme ordenarPor.
   O BuscaService não sabe qual é.
 end note
 

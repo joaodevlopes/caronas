@@ -9,7 +9,7 @@ Para visualizar, use a extensão PlantUML do VS Code ou do IntelliJ, ou o site h
 | Diagrama | Arquivo | O que mostra |
 |---|---|---|
 | Casos de uso | `casos-de-uso.puml` | Atores (motorista e passageiro) e o que cada um faz |
-| Classes do domínio | `classes-dominio.puml` | Carona, Solicitacao, Aviso, valores (Rota, Vagas) e as classes do padrão State |
+| Classes do domínio | `classes-dominio.puml` | Carona, Solicitacao, Avaliacao, Aviso, valores (Rota, Vagas) e as classes do padrão State |
 | Classes da arquitetura | `classes-arquitetura.puml` | Camadas e os padrões Strategy, Observer, Adapter, State e Repository |
 | Sequência: solicitar e aprovar vaga | `sequencia-solicitar-vaga.puml` | Pedido do passageiro e aprovação do motorista, com os avisos |
 | Sequência: buscar carona | `sequencia-buscar-carona.puml` | Busca por trajeto com o critério de ordenação escolhido |

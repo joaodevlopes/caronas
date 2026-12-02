@@ -18,6 +18,7 @@ class Carona <<Entity>> {
   + iniciar(usuarioId : String) : void
   + concluir(usuarioId : String) : void
   + aceitaPedidos() : boolean
+  + aceitaAvaliacoes() : boolean
   + servePara(origemPassageiro : String, destinoPassageiro : String) : boolean
   + ehMotorista(usuarioId : String) : boolean
   + vagasLivres() : int
@@ -58,6 +59,7 @@ enum EstadoCarona {
 
 abstract class EstadoDaCarona <<State>> {
   + aceitaPedidos() : boolean
+  + aceitaAvaliacoes() : boolean
   ~ ocuparVaga(carona : Carona) : void
   ~ liberarVaga(carona : Carona) : void
   ~ cancelar(carona : Carona) : void
@@ -68,7 +70,8 @@ abstract class EstadoDaCarona <<State>> {
 class EstadoAberta
 class EstadoLotada
 class EstadoEmAndamento
-class EstadoEncerrada
+class EstadoConcluida
+class EstadoCancelada
 
 class Solicitacao <<Entity>> {
   - id : String
@@ -91,6 +94,16 @@ enum StatusSolicitacao {
   CANCELADA
 }
 
+class Avaliacao <<Entity>> {
+  - id : String
+  - carona : Carona
+  - avaliadorId : String
+  - avaliadoId : String
+  - nota : int
+  - comentario : String
+  + Avaliacao(carona, avaliadorId, avaliadoId, nota : int, comentario)
+}
+
 class Aviso <<Entity>> {
   - id : String
   - destinatarioId : String
@@ -107,16 +120,18 @@ EstadoCarona --> "1" EstadoDaCarona : regras
 EstadoDaCarona <|-- EstadoAberta
 EstadoDaCarona <|-- EstadoLotada
 EstadoDaCarona <|-- EstadoEmAndamento
-EstadoDaCarona <|-- EstadoEncerrada
+EstadoDaCarona <|-- EstadoConcluida
+EstadoDaCarona <|-- EstadoCancelada
 EstadoDaCarona ..> Carona : muda o estado
 Solicitacao "0..*" --> "1" Carona : carona
 Solicitacao --> "1" StatusSolicitacao
+Avaliacao "0..*" --> "1" Carona : carona
 
 note right of EstadoDaCarona
   Padrão State. Cada subclasse sobrescreve
   só as ações permitidas naquele estado.
   O que não é sobrescrito é recusado.
-  EstadoEncerrada vale para CONCLUIDA e CANCELADA.
+  Só EstadoConcluida aceita avaliações.
 end note
 
 note bottom of Aviso
