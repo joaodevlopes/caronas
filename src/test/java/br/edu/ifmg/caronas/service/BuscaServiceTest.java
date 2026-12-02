@@ -8,8 +8,10 @@ import static org.mockito.Mockito.when;
 import br.edu.ifmg.caronas.entity.Carona;
 import br.edu.ifmg.caronas.entity.EstadoCarona;
 import br.edu.ifmg.caronas.exception.RegraVioladaException;
+import br.edu.ifmg.caronas.repository.AvaliacaoRepository;
 import br.edu.ifmg.caronas.repository.CaronaRepository;
 import br.edu.ifmg.caronas.service.busca.PorHorario;
+import br.edu.ifmg.caronas.service.busca.PorMelhorAvaliado;
 import br.edu.ifmg.caronas.service.busca.PorMenosParadas;
 import br.edu.ifmg.caronas.service.busca.PorVagasLivres;
 import java.time.LocalDateTime;
@@ -29,6 +31,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
  *   <li>tarde: sai 09:00, 2 paradas, 2 vagas</li>
  *   <li>meio: sai 08:00, 3 paradas, 3 vagas</li>
  * </ul>
+ * Médias dos motoristas: ana 3,0; bia sem avaliação; caio 4,8.
  */
 @ExtendWith(MockitoExtension.class)
 class BuscaServiceTest {
@@ -38,6 +41,9 @@ class BuscaServiceTest {
     @Mock
     private CaronaRepository caronas;
 
+    @Mock
+    private AvaliacaoRepository avaliacoes;
+
     private BuscaService service;
     private Carona cedo;
     private Carona tarde;
@@ -45,7 +51,8 @@ class BuscaServiceTest {
 
     @BeforeEach
     void preparar() {
-        service = new BuscaService(caronas, List.of(new PorHorario(), new PorVagasLivres(), new PorMenosParadas()));
+        service = new BuscaService(caronas, List.of(new PorHorario(), new PorVagasLivres(), new PorMenosParadas(),
+                new PorMelhorAvaliado(avaliacoes)));
         cedo = new Carona("ana", List.of("Neves", "Venda Nova", "Pampulha", "Centro"), DIA.withHour(7), 1);
         tarde = new Carona("bia", List.of("Venda Nova", "Centro"), DIA.withHour(9), 2);
         meio = new Carona("caio", List.of("Venda Nova", "Lagoinha", "Centro"), DIA.withHour(8), 3);
@@ -96,7 +103,7 @@ class BuscaServiceTest {
         RegraVioladaException erro = assertThrows(RegraVioladaException.class,
                 () -> service.buscar("Venda Nova", "Centro", "preco"));
 
-        assertEquals("Critério de ordenação desconhecido: preco. Use um destes: horario, paradas, vagas.",
+        assertEquals("Critério de ordenação desconhecido: preco. Use um destes: avaliacao, horario, paradas, vagas.",
                 erro.getMessage());
     }
 
@@ -108,6 +115,16 @@ class BuscaServiceTest {
 
     @Test
     void listaOsCriteriosDisponiveis() {
-        assertEquals(List.of("horario", "paradas", "vagas"), List.copyOf(service.criteriosDisponiveis()));
+        assertEquals(List.of("avaliacao", "horario", "paradas", "vagas"), List.copyOf(service.criteriosDisponiveis()));
+    }
+
+    @Test
+    void ordenaPeloMotoristaMaisBemAvaliadoESemNotaPorUltimo() {
+        caronasAbertas(cedo, tarde, meio);
+        when(avaliacoes.mediaDoAvaliado("ana")).thenReturn(3.0);
+        when(avaliacoes.mediaDoAvaliado("bia")).thenReturn(null);
+        when(avaliacoes.mediaDoAvaliado("caio")).thenReturn(4.8);
+
+        assertEquals(List.of(meio, cedo, tarde), service.buscar("Venda Nova", "Centro", "avaliacao"));
     }
 }

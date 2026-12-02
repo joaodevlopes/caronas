@@ -145,4 +145,20 @@ class EstadosDaCaronaTest {
     void resumoMostraOrigemDestinoEHorario() {
         assertEquals("Neves para Centro, 10/01 às 07:00", caronaCom(2).resumo());
     }
+
+    // ---------- avaliações ----------
+
+    @Test
+    void soCaronaConcluidaAceitaAvaliacoes() {
+        Carona aberta = caronaCom(2);
+        Carona cancelada = caronaCom(2);
+        cancelada.cancelar("ana");
+        Carona concluida = caronaCom(2);
+        concluida.iniciar("ana");
+        concluida.concluir("ana");
+
+        assertFalse(aberta.aceitaAvaliacoes());
+        assertFalse(cancelada.aceitaAvaliacoes());
+        assertTrue(concluida.aceitaAvaliacoes());
+    }
 }

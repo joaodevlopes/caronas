@@ -167,7 +167,7 @@ class CaronaControllerTest {
         mvc.perform(get("/caronas/busca").param("origem", "Neves").param("destino", "Centro")
                         .param("ordenarPor", "preco"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensagem", containsString("horario, paradas, vagas")));
+                .andExpect(jsonPath("$.mensagem", containsString("avaliacao, horario, paradas, vagas")));
     }
 
     @Test
@@ -231,5 +231,46 @@ class CaronaControllerTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].titulo").value("Pedido aprovado"))
                 .andExpect(jsonPath("$[0].mensagem", containsString("Neves para Centro")));
+    }
+
+    @Test
+    void depoisDaViagemPassageiroAvaliaOMotorista() throws Exception {
+        String caronaId = publicarCaronaDaAna();
+        String pedidoId = pedidoDoBruno(caronaId);
+        String avaliacao = """
+                {"avaliadorId": "bruno", "avaliadoId": "ana", "nota": 5, "comentario": "Pontual."}
+                """;
+
+        mvc.perform(post("/caronas/" + caronaId + "/avaliacoes")
+                        .contentType(MediaType.APPLICATION_JSON).content(avaliacao))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("Só é possível avaliar depois da viagem."));
+
+        postarComo("/solicitacoes/" + pedidoId + "/aprovar", "motoristaId", "ana");
+        postarComo("/caronas/" + caronaId + "/iniciar", "motoristaId", "ana");
+        postarComo("/caronas/" + caronaId + "/concluir", "motoristaId", "ana");
+
+        mvc.perform(post("/caronas/" + caronaId + "/avaliacoes")
+                        .contentType(MediaType.APPLICATION_JSON).content(avaliacao))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nota").value(5));
+        mvc.perform(post("/caronas/" + caronaId + "/avaliacoes")
+                        .contentType(MediaType.APPLICATION_JSON).content(avaliacao))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(get("/usuarios/ana/avaliacoes"))
+                .andExpect(jsonPath("$.media").value(5.0))
+                .andExpect(jsonPath("$.avaliacoes", hasSize(1)))
+                .andExpect(jsonPath("$.avaliacoes[0].comentario").value("Pontual."));
+    }
+
+    @Test
+    void buscaOrdenaPeloMotoristaMaisBemAvaliado() throws Exception {
+        String caronaId = publicarCaronaDaAna();
+
+        mvc.perform(get("/caronas/busca").param("origem", "Neves").param("destino", "Centro")
+                        .param("ordenarPor", "avaliacao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(caronaId));
     }
 }
