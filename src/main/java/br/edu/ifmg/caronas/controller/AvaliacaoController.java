@@ -4,6 +4,7 @@ import br.edu.ifmg.caronas.dto.AvaliacaoRequest;
 import br.edu.ifmg.caronas.dto.AvaliacaoResponse;
 import br.edu.ifmg.caronas.dto.ReputacaoResponse;
 import br.edu.ifmg.caronas.service.AvaliacaoService;
+import br.edu.ifmg.caronas.service.NovaAvaliacao;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
@@ -35,8 +36,8 @@ public class AvaliacaoController {
             description = "Só com a carona CONCLUIDA. Passageiro aprovado avalia o motorista, e o motorista avalia "
                     + "passageiros aprovados. Nota de 1 a 5, uma vez por pessoa em cada viagem.")
     public AvaliacaoResponse avaliar(@PathVariable String caronaId, @RequestBody AvaliacaoRequest pedido) {
-        return AvaliacaoResponse.de(avaliacaoService.avaliar(caronaId, pedido.avaliadorId(), pedido.avaliadoId(),
-                pedido.nota(), pedido.comentario()));
+        return AvaliacaoResponse.de(avaliacaoService.avaliar(caronaId,
+                new NovaAvaliacao(pedido.avaliadorId(), pedido.avaliadoId(), pedido.nota(), pedido.comentario())));
     }
 
     @GetMapping("/usuarios/{usuarioId}/avaliacoes")

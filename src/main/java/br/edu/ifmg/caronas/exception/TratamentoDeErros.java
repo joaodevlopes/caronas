@@ -1,6 +1,7 @@
 package br.edu.ifmg.caronas.exception;
 
 import br.edu.ifmg.caronas.dto.ErroResponse;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -30,6 +31,15 @@ public class TratamentoDeErros {
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErroResponse acessoNegado(AcessoNegadoException erro) {
         return new ErroResponse(erro.getMessage());
+    }
+
+    /**
+     * Duas pessoas mudaram a mesma carona ao mesmo tempo (trava otimista com {@code @Version}).
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErroResponse alteradaAoMesmoTempo() {
+        return new ErroResponse("A carona foi alterada por outra pessoa ao mesmo tempo. Confira e tente de novo.");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

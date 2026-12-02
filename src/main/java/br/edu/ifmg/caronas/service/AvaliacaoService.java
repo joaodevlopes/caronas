@@ -42,30 +42,38 @@ public class AvaliacaoService {
      * O motorista avalia passageiros, e os passageiros avaliam o motorista.
      */
     @Transactional
-    public Avaliacao avaliar(String caronaId, String avaliadorId, String avaliadoId, int nota, String comentario) {
+    public Avaliacao avaliar(String caronaId, NovaAvaliacao nova) {
         Carona carona = caronas.findById(caronaId)
                 .orElseThrow(() -> new NaoEncontradoException("Carona não encontrada."));
         if (!carona.aceitaAvaliacoes()) {
             throw new RegraVioladaException("Só é possível avaliar depois da viagem.");
         }
         Set<String> participantes = participantesDe(caronaId, carona);
-        if (!participantes.contains(avaliadorId)) {
+        if (!participantes.contains(nova.avaliadorId())) {
             throw new AcessoNegadoException("Só quem participou da viagem pode avaliar.");
         }
-        Avaliacao avaliacao = new Avaliacao(carona, avaliadorId, avaliadoId, nota, comentario);
-        if (!participantes.contains(avaliadoId)) {
-            throw new RegraVioladaException("Esta pessoa não participou da viagem.");
-        }
-        if (!carona.ehMotorista(avaliadorId) && !carona.ehMotorista(avaliadoId)) {
-            throw new RegraVioladaException("Passageiros avaliam só o motorista.");
-        }
-        if (avaliacoes.existsByCaronaIdAndAvaliadorIdAndAvaliadoId(caronaId, avaliadorId, avaliadoId)) {
+        Avaliacao avaliacao = new Avaliacao(carona, nova.avaliadorId(), nova.avaliadoId(), nova.nota(),
+                nova.comentario());
+        exigirQuePodeSerAvaliado(carona, participantes, nova);
+        if (avaliacoes.existsByCaronaIdAndAvaliadorIdAndAvaliadoId(caronaId, nova.avaliadorId(), nova.avaliadoId())) {
             throw new RegraVioladaException("Você já avaliou este participante nesta viagem.");
         }
         avaliacoes.save(avaliacao);
-        eventos.publicar(new EventoDaCarona(TipoDeEvento.AVALIACAO_RECEBIDA, avaliadoId, caronaId,
-                avaliadorId + " deu nota " + nota + " para você na carona " + carona.resumo() + "."));
+        eventos.publicar(new EventoDaCarona(TipoDeEvento.AVALIACAO_RECEBIDA, nova.avaliadoId(), caronaId,
+                nova.avaliadorId() + " deu nota " + nova.nota() + " para você na carona " + carona.resumo() + "."));
         return avaliacao;
+    }
+
+    /**
+     * Quem é avaliado precisa ter viajado, e um dos dois (avaliador ou avaliado) precisa ser o motorista.
+     */
+    private void exigirQuePodeSerAvaliado(Carona carona, Set<String> participantes, NovaAvaliacao nova) {
+        if (!participantes.contains(nova.avaliadoId())) {
+            throw new RegraVioladaException("Esta pessoa não participou da viagem.");
+        }
+        if (!carona.ehMotorista(nova.avaliadorId()) && !carona.ehMotorista(nova.avaliadoId())) {
+            throw new RegraVioladaException("Passageiros avaliam só o motorista.");
+        }
     }
 
     /**

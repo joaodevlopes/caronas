@@ -14,11 +14,11 @@ public enum EstadoCarona {
     CANCELADA("cancelada", new EstadoCancelada());
 
     private final String descricao;
-    private final EstadoDaCarona regras;
+    private final EstadoDaCarona comportamento;
 
-    EstadoCarona(String descricao, EstadoDaCarona regras) {
+    EstadoCarona(String descricao, EstadoDaCarona comportamento) {
         this.descricao = descricao;
-        this.regras = regras;
+        this.comportamento = comportamento;
     }
 
     /**
@@ -32,6 +32,6 @@ public enum EstadoCarona {
      * Objeto do padrão State com o que é permitido neste estado.
      */
     public EstadoDaCarona regras() {
-        return regras;
+        return comportamento;
     }
 }

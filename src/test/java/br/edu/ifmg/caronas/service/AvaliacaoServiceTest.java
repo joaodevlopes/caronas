@@ -81,7 +81,7 @@ class AvaliacaoServiceTest {
     void passageiroAvaliaOMotoristaDepoisDaViagem() {
         viagemConcluida();
 
-        Avaliacao avaliacao = service.avaliar("c1", "bruno", "ana", 5, "Ótima viagem.");
+        Avaliacao avaliacao = service.avaliar("c1", new NovaAvaliacao("bruno", "ana", 5, "Ótima viagem."));
 
         assertEquals(5, avaliacao.getNota());
         verify(avaliacoes).save(avaliacao);
@@ -91,7 +91,7 @@ class AvaliacaoServiceTest {
     void motoristaAvaliaPassageiroAprovado() {
         viagemConcluida();
 
-        Avaliacao avaliacao = service.avaliar("c1", "ana", "carla", 4, null);
+        Avaliacao avaliacao = service.avaliar("c1", new NovaAvaliacao("ana", "carla", 4, null));
 
         assertEquals("carla", avaliacao.getAvaliadoId());
     }
@@ -100,7 +100,7 @@ class AvaliacaoServiceTest {
     void avaliadoRecebeUmAviso() {
         viagemConcluida();
 
-        service.avaliar("c1", "bruno", "ana", 5, null);
+        service.avaliar("c1", new NovaAvaliacao("bruno", "ana", 5, null));
 
         ArgumentCaptor<EventoDaCarona> aviso = ArgumentCaptor.forClass(EventoDaCarona.class);
         verify(eventos).publicar(aviso.capture());
@@ -111,7 +111,7 @@ class AvaliacaoServiceTest {
     @Test
     void soDepoisQueAViagemTermina() {
         RegraVioladaException erro = assertThrows(RegraVioladaException.class,
-                () -> service.avaliar("c1", "bruno", "ana", 5, null));
+                () -> service.avaliar("c1", new NovaAvaliacao("bruno", "ana", 5, null)));
 
         assertEquals("Só é possível avaliar depois da viagem.", erro.getMessage());
         verify(avaliacoes, never()).save(any());
@@ -121,8 +121,10 @@ class AvaliacaoServiceTest {
     void quemNaoParticipouNaoAvalia() {
         viagemConcluida();
 
-        assertThrows(AcessoNegadoException.class, () -> service.avaliar("c1", "davi", "ana", 1, null));
-        assertThrows(AcessoNegadoException.class, () -> service.avaliar("c1", "estranho", "ana", 1, null));
+        assertThrows(AcessoNegadoException.class,
+                () -> service.avaliar("c1", new NovaAvaliacao("davi", "ana", 1, null)));
+        assertThrows(AcessoNegadoException.class,
+                () -> service.avaliar("c1", new NovaAvaliacao("estranho", "ana", 1, null)));
     }
 
     @Test
@@ -130,7 +132,7 @@ class AvaliacaoServiceTest {
         viagemConcluida();
 
         RegraVioladaException erro = assertThrows(RegraVioladaException.class,
-                () -> service.avaliar("c1", "ana", "davi", 1, null));
+                () -> service.avaliar("c1", new NovaAvaliacao("ana", "davi", 1, null)));
 
         assertEquals("Esta pessoa não participou da viagem.", erro.getMessage());
     }
@@ -140,7 +142,7 @@ class AvaliacaoServiceTest {
         viagemConcluida();
 
         RegraVioladaException erro = assertThrows(RegraVioladaException.class,
-                () -> service.avaliar("c1", "bruno", "carla", 5, null));
+                () -> service.avaliar("c1", new NovaAvaliacao("bruno", "carla", 5, null)));
 
         assertEquals("Passageiros avaliam só o motorista.", erro.getMessage());
     }
@@ -151,14 +153,15 @@ class AvaliacaoServiceTest {
         when(avaliacoes.existsByCaronaIdAndAvaliadorIdAndAvaliadoId("c1", "bruno", "ana")).thenReturn(true);
 
         RegraVioladaException erro = assertThrows(RegraVioladaException.class,
-                () -> service.avaliar("c1", "bruno", "ana", 5, null));
+                () -> service.avaliar("c1", new NovaAvaliacao("bruno", "ana", 5, null)));
 
         assertEquals("Você já avaliou este participante nesta viagem.", erro.getMessage());
     }
 
     @Test
     void naoAvaliaEmCaronaInexistente() {
-        assertThrows(NaoEncontradoException.class, () -> service.avaliar("c9", "bruno", "ana", 5, null));
+        assertThrows(NaoEncontradoException.class,
+                () -> service.avaliar("c9", new NovaAvaliacao("bruno", "ana", 5, null)));
     }
 
     @Test

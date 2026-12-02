@@ -14,6 +14,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OrderColumn;
+import jakarta.persistence.Version;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ import java.util.List;
  * com o padrão State: a carona só repassa a ação para {@code estado.regras()}.
  */
 @Entity
+@SuppressWarnings("PMD.TooManyMethods") // É a raiz do agregado: cada método é uma ação da carona ou um getter.
+// Os métodos de estado só repassam para o padrão State, então a complexidade de cada um é 1.
 public class Carona {
 
     @Id
@@ -51,6 +54,13 @@ public class Carona {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EstadoCarona estado;
+
+    /**
+     * Trava otimista: se duas pessoas mudam a mesma carona ao mesmo tempo (dois motoristas aprovando
+     * a última vaga em duas abas), a segunda gravação é recusada em vez de passar do número de vagas.
+     */
+    @Version
+    private Long versao;
 
     /**
      * Construtor vazio exigido pelo JPA para ler a carona do banco.

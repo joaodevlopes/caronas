@@ -5,6 +5,8 @@ package br.edu.ifmg.caronas.exception;
  */
 public class RegraVioladaException extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     public RegraVioladaException(String mensagem) {
         super(mensagem);
     }

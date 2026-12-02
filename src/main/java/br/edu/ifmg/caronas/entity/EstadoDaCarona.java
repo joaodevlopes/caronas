@@ -11,6 +11,8 @@ import br.edu.ifmg.caronas.exception.RegraVioladaException;
  *
  * <p>Os métodos de ação são de pacote: só a {@link Carona} chama, nunca o service ou o controller.
  */
+@SuppressWarnings("PMD.AbstractClassWithoutAbstractMethod") // Abstrata para não ser usada sem um estado concreto;
+// os métodos têm corpo porque o comportamento padrão de toda ação é recusar.
 public abstract class EstadoDaCarona {
 
     /**

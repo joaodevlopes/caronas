@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * nas pastas abaixo desta e liga uns aos outros sozinho.
  */
 @SpringBootApplication
+@SuppressWarnings("PMD.UseUtilityClass") // O Spring precisa criar um objeto desta classe; não pode ser utilitária.
 public class CaronasApplication {
 
     public static void main(String[] args) {

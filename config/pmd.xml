@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Regras do PMD (análise estática de design e boas práticas).
+  Complementa o Checkstyle, que cuida de formatação e tamanho.
+  Algumas regras foram tiradas por não fazerem sentido no projeto; o motivo está ao lado de cada uma.
+-->
+<ruleset name="Caronas"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>Regras de design, boas práticas e erros comuns.</description>
+
+    <rule ref="category/java/bestpractices.xml">
+        <!-- Os testes usam vários asserts para conferir um cenário inteiro; mensagem em cada assert seria ruído. -->
+        <exclude name="UnitTestContainsTooManyAsserts"/>
+        <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+        <!-- Os logs são poucos e baratos; o Logger já evita montar a mensagem se o nível estiver desligado. -->
+        <exclude name="GuardLogStatement"/>
+    </rule>
+
+    <rule ref="category/java/design.xml">
+        <!-- Encadear chamadas como carona.getRota().passaPor(...) é normal em Java e deixa o código legível. -->
+        <exclude name="LawOfDemeter"/>
+        <!-- Exige configurar uma lista de pacotes; a direção das dependências já é conferida pelo diagrama de pacotes. -->
+        <exclude name="LoosePackageCoupling"/>
+        <!-- Entidades JPA e DTOs são, de propósito, classes com dados e getters. -->
+        <exclude name="DataClass"/>
+    </rule>
+
+    <rule ref="category/java/errorprone.xml">
+        <!-- Comparar com 0 ou -1 é claro sem constante. -->
+        <exclude name="AvoidLiteralsInIfCondition"/>
+    </rule>
+
+    <rule ref="category/java/design.xml/CyclomaticComplexity">
+        <properties>
+            <property name="methodReportLevel" value="10"/>
+            <property name="classReportLevel" value="40"/>
+        </properties>
+    </rule>
+</ruleset>

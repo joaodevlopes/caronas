@@ -25,6 +25,8 @@ public class PublicadorDeEventos {
         this.ouvintes = List.copyOf(ouvintes);
     }
 
+    @SuppressWarnings("PMD.AvoidCatchingGenericException") // De propósito: qualquer falha de um ouvinte
+    // fica isolada nele. Ver o comentário da classe.
     public void publicar(EventoDaCarona evento) {
         for (OuvinteDeEventos ouvinte : ouvintes) {
             try {
