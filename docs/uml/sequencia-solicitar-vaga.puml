@@ -1,0 +1,81 @@
+@startuml sequencia-solicitar-vaga
+title Diagrama de sequência - Solicitar e aprovar vaga
+
+autonumber
+skinparam sequenceMessageAlign center
+
+actor Passageiro
+actor Motorista
+participant ":SolicitacaoController" as Controller
+participant ":SolicitacaoService" as Service
+participant ":CaronaRepository" as CaronaRepo
+participant ":SolicitacaoRepository" as SolicitacaoRepo
+participant "carona:Carona" as Carona
+participant "estado:EstadoAberta" as Estado
+participant "pedido:Solicitacao" as Pedido
+participant ":PublicadorDeEventos" as Publicador
+participant ":CaixaDeAvisos" as Caixa
+participant ":AvisoPorEmail" as Email
+
+== Passageiro pede vaga ==
+
+Passageiro -> Controller : POST /caronas/{caronaId}/solicitacoes\n{passageiroId}
+Controller -> Service : solicitarVaga(caronaId, passageiroId)
+Service -> CaronaRepo : findById(caronaId)
+CaronaRepo --> Service : carona
+
+alt carona não existe
+  Service --> Controller : NaoEncontradoException
+  Controller --> Passageiro : 404
+else passageiro é o motorista ou carona não aceita pedidos
+  Service -> Carona : ehMotorista(passageiroId)
+  Service -> Carona : aceitaPedidos()
+  Service --> Controller : RegraVioladaException
+  Controller --> Passageiro : 400 + motivo
+else pode pedir
+  Service -> SolicitacaoRepo : findByCaronaId(caronaId)
+  SolicitacaoRepo --> Service : pedidos da carona
+  Service -> Service : confere se já tem pedido ativo
+  create Pedido
+  Service -> Pedido : new Solicitacao(carona, passageiroId)
+  Service -> SolicitacaoRepo : save(pedido)
+  Service -> Publicador : publicar(PEDIDO_RECEBIDO para o motorista)
+  Publicador -> Caixa : quandoAcontecer(evento)
+  Publicador -> Email : quandoAcontecer(evento)
+  Service --> Controller : pedido (PENDENTE)
+  Controller --> Passageiro : 201 + SolicitacaoResponse
+end
+
+== Motorista aprova ==
+
+Motorista -> Controller : POST /solicitacoes/{id}/aprovar\n{motoristaId}
+Controller -> Service : aprovar(id, motoristaId)
+Service -> SolicitacaoRepo : findById(id)
+SolicitacaoRepo --> Service : pedido
+
+alt quem aprova não é o motorista da carona
+  Service --> Controller : AcessoNegadoException
+  Controller --> Motorista : 403
+else é o motorista
+  Service -> Carona : ocuparVaga()
+  Carona -> Estado : ocuparVaga(carona)
+  Estado -> Carona : ocuparUmaVaga()
+  opt era a última vaga
+    Estado -> Carona : mudarPara(LOTADA)
+  end
+  Service -> Pedido : aprovar()
+  Service -> CaronaRepo : save(carona)
+  Service -> SolicitacaoRepo : save(pedido)
+  Service -> Publicador : publicar(PEDIDO_APROVADO para o passageiro)
+  Publicador -> Caixa : quandoAcontecer(evento)
+  Publicador -> Email : quandoAcontecer(evento)
+  Service --> Controller : pedido (APROVADO)
+  Controller --> Motorista : 200 + SolicitacaoResponse
+end
+
+note over Service
+  @Transactional: se algo falhar, a carona e o pedido
+  voltam ao que eram antes. Nada é salvo pela metade.
+end note
+
+@enduml

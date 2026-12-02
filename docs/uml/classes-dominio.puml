@@ -1,0 +1,132 @@
+@startuml classes-dominio
+title Diagrama de classes do domínio - Plataforma de Caronas
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+class Carona <<Entity>> {
+  - id : String
+  - motoristaId : String
+  - paradas : List<String>
+  - saida : LocalDateTime
+  - vagas : Vagas
+  - estado : EstadoCarona
+  + Carona(motoristaId : String, paradas : List<String>, saida : LocalDateTime, totalDeVagas : int)
+  + ocuparVaga() : void
+  + liberarVaga() : void
+  + cancelar(usuarioId : String) : void
+  + iniciar(usuarioId : String) : void
+  + concluir(usuarioId : String) : void
+  + aceitaPedidos() : boolean
+  + servePara(origemPassageiro : String, destinoPassageiro : String) : boolean
+  + ehMotorista(usuarioId : String) : boolean
+  + vagasLivres() : int
+  + getRota() : Rota
+  + resumo() : String
+  ~ ocuparUmaVaga() : void
+  ~ liberarUmaVaga() : void
+  ~ vagasCheias() : boolean
+  ~ mudarPara(novoEstado : EstadoCarona) : void
+}
+
+class Rota <<record>> {
+  - paradas : List<String>
+  + origem() : String
+  + destino() : String
+  + passaPor(origem : String, destino : String) : boolean
+}
+
+class Vagas <<record>> <<Embeddable>> {
+  - total : int
+  - ocupadas : int
+  + {static} novas(total : int) : Vagas
+  + livres() : int
+  + cheias() : boolean
+  + ocupar() : Vagas
+  + liberar() : Vagas
+}
+
+enum EstadoCarona {
+  ABERTA
+  LOTADA
+  EM_ANDAMENTO
+  CONCLUIDA
+  CANCELADA
+  + getDescricao() : String
+  + regras() : EstadoDaCarona
+}
+
+abstract class EstadoDaCarona <<State>> {
+  + aceitaPedidos() : boolean
+  ~ ocuparVaga(carona : Carona) : void
+  ~ liberarVaga(carona : Carona) : void
+  ~ cancelar(carona : Carona) : void
+  ~ iniciar(carona : Carona) : void
+  ~ concluir(carona : Carona) : void
+}
+
+class EstadoAberta
+class EstadoLotada
+class EstadoEmAndamento
+class EstadoEncerrada
+
+class Solicitacao <<Entity>> {
+  - id : String
+  - carona : Carona
+  - passageiroId : String
+  - status : StatusSolicitacao
+  + Solicitacao(carona : Carona, passageiroId : String)
+  + aprovar() : void
+  + recusar() : void
+  + cancelar() : void
+  + ativa() : boolean
+  + aprovada() : boolean
+  + ehDoPassageiro(usuarioId : String) : boolean
+}
+
+enum StatusSolicitacao {
+  PENDENTE
+  APROVADA
+  RECUSADA
+  CANCELADA
+}
+
+class Aviso <<Entity>> {
+  - id : String
+  - destinatarioId : String
+  - caronaId : String
+  - titulo : String
+  - mensagem : String
+  - criadoEm : LocalDateTime
+}
+
+Carona ..> Rota : cria
+Carona *-- "1" Vagas
+Carona --> "1" EstadoCarona : estado
+EstadoCarona --> "1" EstadoDaCarona : regras
+EstadoDaCarona <|-- EstadoAberta
+EstadoDaCarona <|-- EstadoLotada
+EstadoDaCarona <|-- EstadoEmAndamento
+EstadoDaCarona <|-- EstadoEncerrada
+EstadoDaCarona ..> Carona : muda o estado
+Solicitacao "0..*" --> "1" Carona : carona
+Solicitacao --> "1" StatusSolicitacao
+
+note right of EstadoDaCarona
+  Padrão State. Cada subclasse sobrescreve
+  só as ações permitidas naquele estado.
+  O que não é sobrescrito é recusado.
+  EstadoEncerrada vale para CONCLUIDA e CANCELADA.
+end note
+
+note bottom of Aviso
+  Criado pelo ouvinte CaixaDeAvisos
+  (padrão Observer). Ver classes-arquitetura.
+end note
+
+note top of Carona
+  Não há cadastro de usuário: motorista e
+  passageiro são identificados por um id (texto).
+end note
+
+@enduml

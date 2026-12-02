@@ -16,6 +16,10 @@ package "br.edu.ifmg.caronas" {
   }
 
   package "service" as service {
+    package "service.busca" as busca {
+    }
+    package "service.evento" as evento {
+    }
   }
 
   package "entity" as entity {
@@ -24,7 +28,13 @@ package "br.edu.ifmg.caronas" {
   package "repository" as repository {
   }
 
+  package "externo" as externo {
+  }
+
   package "exception" as exception {
+  }
+
+  package "config" as config {
   }
 }
 
@@ -36,20 +46,22 @@ service ..> repository : <<use>>
 repository ..> entity : <<use>>
 entity ..> exception : <<use>>
 service ..> exception : <<use>>
+externo ..> evento : <<implementa Notificador>>
 
 note right of controller
   Recebe HTTP e devolve JSON.
-  CaronaController, SolicitacaoController.
+  Caronas, pedidos, busca e avisos.
 end note
 
 note right of service
-  Ações do sistema: publicar,
-  pedir, aprovar e recusar vaga.
+  Ações do sistema. busca: critérios de
+  ordenação (Strategy). evento: publicador
+  e ouvintes (Observer).
 end note
 
 note right of entity
-  Classes salvas no banco (JPA),
-  com as regras delas.
+  Classes salvas no banco (JPA), com as regras
+  delas. Estados da carona (State).
 end note
 
 note right of repository
@@ -57,10 +69,19 @@ note right of repository
   O Spring gera o SQL.
 end note
 
+note left of externo
+  Serviço de e-mail simulado e
+  o adaptador dele (Adapter).
+end note
+
 note left of exception
   Erros de regra e o
   tratamento que vira
   resposta HTTP.
+end note
+
+note left of config
+  Swagger e relógio.
 end note
 
 @enduml

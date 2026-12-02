@@ -1,39 +1,43 @@
 @startuml estados-carona
 title Diagrama de estados - Carona
 
+state "Aberta" as Aberta
+state "Lotada" as Lotada
 state "Em andamento" as EmAndamento
 state "Concluída" as Concluida
+state "Cancelada" as Cancelada
 
 [*] --> Aberta : motorista publica
 
+Aberta --> Aberta : vaga aprovada [ainda sobra vaga]\nou passageiro aprovado desiste
 Aberta --> Lotada : vaga aprovada [era a última vaga]
-Lotada --> Aberta : passageiro cancela participação
+Lotada --> Aberta : passageiro aprovado desiste
 
-Aberta --> EmAndamento : motorista inicia viagem [horário de saída chegou]
-Lotada --> EmAndamento : motorista inicia viagem [horário de saída chegou]
+Aberta --> EmAndamento : motorista inicia viagem
+Lotada --> EmAndamento : motorista inicia viagem
 
-Aberta --> Cancelada : motorista cancela [falta 1 h ou mais]
-Lotada --> Cancelada : motorista cancela [falta 1 h ou mais]
+Aberta --> Cancelada : motorista cancela /\ncancela os pedidos ativos\ne avisa os passageiros
+Lotada --> Cancelada : motorista cancela /\ncancela os pedidos ativos\ne avisa os passageiros
 
 EmAndamento --> Concluida : motorista conclui viagem
 
 Concluida --> [*]
 Cancelada --> [*]
 
-
 Aberta : aceita pedido de vaga
 Aberta : aparece na busca
 Lotada : não aceita pedido de vaga
 Lotada : não aparece na busca
-EmAndamento : não aceita pedido nem cancelamento
-Concluida : permite avaliar participantes
+EmAndamento : ninguém entra nem sai
+Concluida : nenhuma ação permitida
 Cancelada : nenhuma ação permitida
 
-' Ações proibidas por estado:
-' Aberta: avaliar.
-' Lotada: pedir vaga, aprovar vaga, avaliar.
-' Em andamento: pedir vaga, aprovar vaga, cancelar carona, cancelar participação, avaliar.
-' Concluída: pedir vaga, aprovar vaga, cancelar carona, cancelar participação.
-' Cancelada: todas.
+note bottom of EmAndamento
+  No código, cada estado é uma classe (padrão State):
+  Aberta = EstadoAberta, Lotada = EstadoLotada,
+  Em andamento = EstadoEmAndamento,
+  Concluída e Cancelada = EstadoEncerrada.
+  Ação não permitida responde HTTP 400 com o motivo.
+end note
 
 @enduml

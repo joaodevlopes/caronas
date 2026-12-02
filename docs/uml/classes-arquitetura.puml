@@ -1,0 +1,137 @@
+@startuml classes-arquitetura
+title Diagrama de classes da arquitetura - camadas e padrões de projeto
+
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+left to right direction
+
+package "controller" {
+  class CaronaController
+  class SolicitacaoController
+  class BuscaController
+  class AvisoController
+}
+
+package "service" {
+  class CaronaService {
+    + publicar(...) : Carona
+    + cancelar(caronaId, motoristaId) : Carona
+    + iniciar(caronaId, motoristaId) : Carona
+    + concluir(caronaId, motoristaId) : Carona
+  }
+  class SolicitacaoService {
+    + solicitarVaga(caronaId, passageiroId) : Solicitacao
+    + aprovar(id, motoristaId) : Solicitacao
+    + recusar(id, motoristaId) : Solicitacao
+    + cancelar(id, passageiroId) : Solicitacao
+  }
+  class BuscaService {
+    - criterios : Map<String, CriterioDeOrdenacao>
+    + buscar(origem, destino, ordenarPor) : List<Carona>
+  }
+  class AvisoService {
+    + listarDoUsuario(usuarioId) : List<Aviso>
+  }
+
+  package "busca" {
+    interface CriterioDeOrdenacao <<Strategy>> {
+      + nome() : String
+      + comparador() : Comparator<Carona>
+    }
+    class PorHorario
+    class PorVagasLivres
+    class PorMenosParadas
+  }
+
+  package "evento" {
+    class PublicadorDeEventos <<Observer: sujeito>> {
+      - ouvintes : List<OuvinteDeEventos>
+      + publicar(evento : EventoDaCarona) : void
+    }
+    interface OuvinteDeEventos <<Observer>> {
+      + quandoAcontecer(evento : EventoDaCarona) : void
+    }
+    class CaixaDeAvisos
+    class AvisoPorEmail
+    interface Notificador <<Adapter: alvo>> {
+      + enviar(usuarioId, titulo, mensagem) : void
+    }
+    class EventoDaCarona <<record>>
+  }
+}
+
+package "externo" {
+  class EmailAdapter <<Adapter>>
+  class ServicoDeEmailSimulado <<Adapter: adaptado>> {
+    + enviarEmail(endereco, assunto, corpoHtml) : int
+  }
+}
+
+package "repository" {
+  interface CaronaRepository <<Repository>>
+  interface SolicitacaoRepository <<Repository>>
+  interface AvisoRepository <<Repository>>
+  interface "JpaRepository<T, ID>" as JpaRepository
+}
+
+package "entity" {
+  class Carona
+  class Solicitacao
+  class Aviso
+  abstract class EstadoDaCarona <<State>>
+}
+
+CaronaController --> CaronaService
+SolicitacaoController --> SolicitacaoService
+BuscaController --> BuscaService
+AvisoController --> AvisoService
+
+BuscaService o--> "1..*" CriterioDeOrdenacao
+CriterioDeOrdenacao <|.. PorHorario
+CriterioDeOrdenacao <|.. PorVagasLivres
+CriterioDeOrdenacao <|.. PorMenosParadas
+
+CaronaService --> PublicadorDeEventos
+SolicitacaoService --> PublicadorDeEventos
+PublicadorDeEventos o--> "0..*" OuvinteDeEventos
+PublicadorDeEventos ..> EventoDaCarona
+OuvinteDeEventos <|.. CaixaDeAvisos
+OuvinteDeEventos <|.. AvisoPorEmail
+AvisoPorEmail --> Notificador
+Notificador <|.. EmailAdapter
+EmailAdapter --> ServicoDeEmailSimulado
+
+CaronaService --> CaronaRepository
+CaronaService --> SolicitacaoRepository
+SolicitacaoService --> CaronaRepository
+SolicitacaoService --> SolicitacaoRepository
+BuscaService --> CaronaRepository
+AvisoService --> AvisoRepository
+CaixaDeAvisos --> AvisoRepository
+CaronaRepository --|> JpaRepository
+SolicitacaoRepository --|> JpaRepository
+AvisoRepository --|> JpaRepository
+
+CaronaRepository ..> Carona
+SolicitacaoRepository ..> Solicitacao
+AvisoRepository ..> Aviso
+Carona --> EstadoDaCarona : estado.regras()
+
+note bottom of CriterioDeOrdenacao
+  Strategy: um critério novo é
+  uma classe nova com @Component.
+  BuscaService não muda.
+end note
+
+note bottom of OuvinteDeEventos
+  Observer: os services só publicam o evento.
+  Um aviso novo (SMS) é um ouvinte novo.
+end note
+
+note bottom of EmailAdapter
+  Adapter: traduz id do usuário para endereço,
+  texto para HTML e código de erro para exceção.
+end note
+
+@enduml

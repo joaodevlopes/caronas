@@ -1,0 +1,53 @@
+@startuml sequencia-buscar-carona
+title Diagrama de sequência - Buscar carona
+
+autonumber
+skinparam sequenceMessageAlign center
+
+actor Passageiro
+participant ":BuscaController" as Controller
+participant ":BuscaService" as Service
+participant "criterio:CriterioDeOrdenacao" as Criterio
+participant ":CaronaRepository" as Repo
+participant "carona:Carona" as Carona
+participant "rota:Rota" as Rota
+
+Passageiro -> Controller : GET /caronas/busca?origem=Venda Nova\n&destino=Centro&ordenarPor=vagas
+Controller -> Service : buscar(origem, destino, ordenarPor)
+
+alt origem ou destino em branco
+  Service --> Controller : RegraVioladaException
+  Controller --> Passageiro : 400 "Informe a origem e o destino."
+end
+
+Service -> Service : escolher(ordenarPor)\nprocura o critério pelo nome
+alt critério desconhecido
+  Service --> Controller : RegraVioladaException
+  Controller --> Passageiro : 400 + critérios aceitos
+end
+
+Service -> Repo : findByEstado(ABERTA)
+Repo --> Service : caronas abertas
+
+loop cada carona aberta
+  Service -> Carona : servePara(origem, destino)
+  Carona -> Rota : passaPor(origem, destino)
+  Rota --> Carona : origem vem antes do destino?
+  Carona --> Service : true ou false
+end
+
+Service -> Criterio : comparador()
+Criterio --> Service : Comparator<Carona>
+Service -> Service : ordena as caronas que servem
+Service --> Controller : List<Carona>
+Controller -> Controller : CaronaResponse.de(cada carona)
+Controller --> Passageiro : 200 + lista em JSON
+
+note right of Criterio
+  Padrão Strategy. Quem responde é
+  PorHorario, PorVagasLivres ou
+  PorMenosParadas, conforme ordenarPor.
+  O BuscaService não sabe qual é.
+end note
+
+@enduml
