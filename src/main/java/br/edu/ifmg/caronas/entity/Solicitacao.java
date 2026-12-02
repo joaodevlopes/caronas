@@ -59,10 +59,25 @@ public class Solicitacao {
     }
 
     /**
+     * Encerra o pedido: o passageiro desistiu ou a carona foi cancelada.
+     * Quem chama devolve a vaga à carona se o pedido estava aprovado.
+     */
+    public void cancelar() {
+        if (!ativa()) {
+            throw new RegraVioladaException("Esta solicitação já foi encerrada.");
+        }
+        status = StatusSolicitacao.CANCELADA;
+    }
+
+    /**
      * Pendente ou aprovada. Uma solicitação ativa impede o mesmo passageiro de pedir de novo na mesma carona.
      */
     public boolean ativa() {
-        return status != StatusSolicitacao.RECUSADA;
+        return status == StatusSolicitacao.PENDENTE || status == StatusSolicitacao.APROVADA;
+    }
+
+    public boolean aprovada() {
+        return status == StatusSolicitacao.APROVADA;
     }
 
     public boolean ehDoPassageiro(String usuarioId) {

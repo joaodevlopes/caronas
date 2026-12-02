@@ -15,10 +15,11 @@ public class DocumentacaoApiConfig {
     public OpenAPI documentacao() {
         return new OpenAPI().info(new Info()
                 .title("Plataforma de Caronas")
-                .version("0.1.0")
+                .version("1.0.0")
                 .description("""
                         API do trabalho de Engenharia de Software do IFMG Ribeirão das Neves.
-                        O motorista publica uma carona, o passageiro pede vaga e o motorista aprova ou recusa.
+                        O motorista publica uma carona, o passageiro busca, pede vaga e o motorista aprova ou recusa.
+                        Cada ação gera avisos, consultados em /usuarios/{id}/avisos.
                         Não há login: quem usa o sistema é identificado pelo id enviado no JSON."""));
     }
 }

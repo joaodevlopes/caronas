@@ -1,5 +1,6 @@
 package br.edu.ifmg.caronas.entity;
 
+import br.edu.ifmg.caronas.exception.AcessoNegadoException;
 import br.edu.ifmg.caronas.exception.RegraVioladaException;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -14,15 +15,16 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OrderColumn;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Viagem planejada por um motorista, com vagas oferecidas a passageiros.
  *
- * <p>Além de virar tabela no banco, a entidade guarda as regras que valem para qualquer carona,
- * como "não ocupar vaga se não estiver aberta". As regras de publicação (horário no futuro,
- * origem diferente do destino) ficam no {@code CaronaService}.
+ * <p>Além de virar tabela no banco, a entidade guarda as regras que valem para qualquer carona.
+ * O que pode ser feito em cada momento (ocupar vaga, cancelar, iniciar) é decidido pelo estado atual,
+ * com o padrão State: a carona só repassa a ação para {@code estado.regras()}.
  */
 @Entity
 public class Carona {
@@ -77,22 +79,77 @@ public class Carona {
      * Ocupa uma vaga. Se era a última, a carona fica lotada.
      */
     public void ocuparVaga() {
-        if (estado != EstadoCarona.ABERTA) {
-            throw new RegraVioladaException("A carona está " + estado.getDescricao() + ".");
-        }
-        vagas = vagas.ocupar();
-        if (vagas.cheias()) {
-            estado = EstadoCarona.LOTADA;
-        }
+        estado.regras().ocuparVaga(this);
     }
 
     /**
      * Devolve uma vaga. Se a carona estava lotada, volta a ficar aberta.
      */
     public void liberarVaga() {
+        estado.regras().liberarVaga(this);
+    }
+
+    /**
+     * Motorista cancela a carona. Só vale antes da viagem começar.
+     */
+    public void cancelar(String usuarioId) {
+        exigirMotorista(usuarioId, "cancelar a carona");
+        estado.regras().cancelar(this);
+    }
+
+    /**
+     * Motorista começa a viagem. Depois disso ninguém entra nem sai.
+     */
+    public void iniciar(String usuarioId) {
+        exigirMotorista(usuarioId, "iniciar a viagem");
+        estado.regras().iniciar(this);
+    }
+
+    /**
+     * Motorista termina a viagem.
+     */
+    public void concluir(String usuarioId) {
+        exigirMotorista(usuarioId, "concluir a viagem");
+        estado.regras().concluir(this);
+    }
+
+    /**
+     * Diz se passageiros podem pedir vaga agora.
+     */
+    public boolean aceitaPedidos() {
+        return estado.regras().aceitaPedidos();
+    }
+
+    /**
+     * Texto curto para avisos, como "Neves para Centro, 20/11 às 07:00".
+     */
+    public String resumo() {
+        Rota rota = getRota();
+        return rota.origem() + " para " + rota.destino() + ", "
+                + saida.format(DateTimeFormatter.ofPattern("dd/MM 'às' HH:mm"));
+    }
+
+    // ---------- usados só pelos estados (padrão State) ----------
+
+    void ocuparUmaVaga() {
+        vagas = vagas.ocupar();
+    }
+
+    void liberarUmaVaga() {
         vagas = vagas.liberar();
-        if (estado == EstadoCarona.LOTADA) {
-            estado = EstadoCarona.ABERTA;
+    }
+
+    boolean vagasCheias() {
+        return vagas.cheias();
+    }
+
+    void mudarPara(EstadoCarona novoEstado) {
+        estado = novoEstado;
+    }
+
+    private void exigirMotorista(String usuarioId, String acao) {
+        if (!ehMotorista(usuarioId)) {
+            throw new AcessoNegadoException("Só o motorista da carona pode " + acao + ".");
         }
     }
 
@@ -104,7 +161,7 @@ public class Carona {
      * Diz se a carona serve para um passageiro: está aberta e passa pelos dois pontos na ordem certa.
      */
     public boolean servePara(String origemPassageiro, String destinoPassageiro) {
-        return estado == EstadoCarona.ABERTA && getRota().passaPor(origemPassageiro, destinoPassageiro);
+        return aceitaPedidos() && getRota().passaPor(origemPassageiro, destinoPassageiro);
     }
 
     public int vagasLivres() {

@@ -1,22 +1,24 @@
 package br.edu.ifmg.caronas.entity;
 
 /**
- * Estados da carona.
+ * Os 5 estados da carona. É o valor salvo no banco (coluna {@code estado}).
  *
- * <p>Versão inicial com enum. A tarefa "Implementar os estados da carona" troca isto pelo padrão State,
- * com uma classe por estado dizendo o que é permitido nele.
+ * <p>Cada valor aponta para o objeto do padrão State com as regras daquele estado. A {@link Carona} pede a
+ * ação para {@link #regras()}, e o estado decide se aceita e para qual estado a carona vai.
  */
 public enum EstadoCarona {
-    ABERTA("aberta"),
-    LOTADA("lotada"),
-    EM_ANDAMENTO("em andamento"),
-    CONCLUIDA("concluída"),
-    CANCELADA("cancelada");
+    ABERTA("aberta", new EstadoAberta()),
+    LOTADA("lotada", new EstadoLotada()),
+    EM_ANDAMENTO("em andamento", new EstadoEmAndamento()),
+    CONCLUIDA("concluída", new EstadoEncerrada()),
+    CANCELADA("cancelada", new EstadoEncerrada());
 
     private final String descricao;
+    private final EstadoDaCarona regras;
 
-    EstadoCarona(String descricao) {
+    EstadoCarona(String descricao, EstadoDaCarona regras) {
         this.descricao = descricao;
+        this.regras = regras;
     }
 
     /**
@@ -24,5 +26,12 @@ public enum EstadoCarona {
      */
     public String getDescricao() {
         return descricao;
+    }
+
+    /**
+     * Objeto do padrão State com o que é permitido neste estado.
+     */
+    public EstadoDaCarona regras() {
+        return regras;
     }
 }

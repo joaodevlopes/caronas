@@ -1,5 +1,6 @@
 package br.edu.ifmg.caronas.controller;
 
+import br.edu.ifmg.caronas.dto.PassageiroRequest;
 import br.edu.ifmg.caronas.dto.PedidoDeVagaRequest;
 import br.edu.ifmg.caronas.dto.RespostaDoMotoristaRequest;
 import br.edu.ifmg.caronas.dto.SolicitacaoResponse;
@@ -16,12 +17,12 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Rotas de pedidos de vaga: o passageiro pede, e o motorista aprova ou recusa.
+ * Rotas de pedidos de vaga: o passageiro pede ou desiste, e o motorista aprova ou recusa.
  *
  * <p>Só traduz HTTP para o {@link SolicitacaoService}. Nenhuma regra fica aqui.
  */
 @RestController
-@Tag(name = "Pedidos de vaga", description = "Pedir vaga e responder ao pedido")
+@Tag(name = "Pedidos de vaga", description = "Pedir vaga, responder ao pedido e desistir")
 public class SolicitacaoController {
 
     private final SolicitacaoService solicitacaoService;
@@ -58,5 +59,13 @@ public class SolicitacaoController {
             description = "Não mexe nas vagas. Só o motorista da carona pode recusar (senão, 403).")
     public SolicitacaoResponse recusar(@PathVariable String id, @RequestBody RespostaDoMotoristaRequest pedido) {
         return SolicitacaoResponse.de(solicitacaoService.recusar(id, pedido.motoristaId()));
+    }
+
+    @PostMapping("/solicitacoes/{id}/cancelar")
+    @Operation(summary = "Passageiro desiste do pedido",
+            description = "Se o pedido estava aprovado, a vaga volta para a carona (LOTADA volta a ser ABERTA). "
+                    + "Não vale depois que a viagem começa. Só quem fez o pedido pode desistir (senão, 403).")
+    public SolicitacaoResponse cancelar(@PathVariable String id, @RequestBody PassageiroRequest pedido) {
+        return SolicitacaoResponse.de(solicitacaoService.cancelar(id, pedido.passageiroId()));
     }
 }

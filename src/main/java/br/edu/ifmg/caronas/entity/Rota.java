@@ -18,6 +18,10 @@ public record Rota(List<String> paradas) {
         if (paradas.stream().anyMatch(parada -> parada == null || parada.isBlank())) {
             throw new RegraVioladaException("A rota não pode ter parada em branco.");
         }
+        long distintas = paradas.stream().map(Rota::normalizar).distinct().count();
+        if (distintas < paradas.size()) {
+            throw new RegraVioladaException("A rota não pode passar duas vezes pela mesma parada.");
+        }
         paradas = List.copyOf(paradas);
     }
 
