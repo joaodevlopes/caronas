@@ -27,7 +27,7 @@ class CaronaControllerTest {
 
     private static final String CARONA_DA_ANA = """
             {"motoristaId": "ana", "paradas": ["Neves", "Venda Nova", "Centro"],
-             "saida": "2026-11-20T07:00", "vagas": 1}
+             "saida": "2030-01-10T07:00", "vagas": 1}
             """;
 
     @Autowired
@@ -134,5 +134,102 @@ class CaronaControllerTest {
     void jsonInvalidoResponde400() throws Exception {
         mvc.perform(post("/caronas").contentType(MediaType.APPLICATION_JSON).content("isto não é json"))
                 .andExpect(status().isBadRequest());
+    }
+
+    private void postarComo(String caminho, String campo, String usuario) throws Exception {
+        mvc.perform(post(caminho).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"" + campo + "\": \"" + usuario + "\"}"));
+    }
+
+    @Test
+    void naoPublicaCaronaNoPassado() throws Exception {
+        mvc.perform(post("/caronas").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"motoristaId": "ana", "paradas": ["Neves", "Centro"], "saida": "2020-01-01T07:00", "vagas": 1}
+                        """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("O horário de saída precisa ser no futuro."));
+    }
+
+    @Test
+    void buscaAchaACaronaQuePassaPeloTrajeto() throws Exception {
+        String caronaId = publicarCaronaDaAna();
+
+        mvc.perform(get("/caronas/busca").param("origem", "venda nova").param("destino", "Centro"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(caronaId));
+        mvc.perform(get("/caronas/busca").param("origem", "Centro").param("destino", "Neves"))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void buscaComCriterioDesconhecidoResponde400() throws Exception {
+        mvc.perform(get("/caronas/busca").param("origem", "Neves").param("destino", "Centro")
+                        .param("ordenarPor", "preco"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem", containsString("horario, paradas, vagas")));
+    }
+
+    @Test
+    void cancelarCaronaCancelaOsPedidosEAvisaOPassageiro() throws Exception {
+        String caronaId = publicarCaronaDaAna();
+        String pedidoId = pedidoDoBruno(caronaId);
+
+        mvc.perform(post("/caronas/" + caronaId + "/cancelar")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motoristaId\": \"ana\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("CANCELADA"));
+
+        mvc.perform(get("/caronas/" + caronaId + "/solicitacoes"))
+                .andExpect(jsonPath("$[0].id").value(pedidoId))
+                .andExpect(jsonPath("$[0].status").value("CANCELADA"));
+        mvc.perform(get("/usuarios/bruno/avisos"))
+                .andExpect(jsonPath("$[0].titulo").value("Carona cancelada"));
+    }
+
+    @Test
+    void passageiroDesisteEACaronaLotadaReabre() throws Exception {
+        String caronaId = publicarCaronaDaAna();
+        String pedidoId = pedidoDoBruno(caronaId);
+        postarComo("/solicitacoes/" + pedidoId + "/aprovar", "motoristaId", "ana");
+
+        mvc.perform(post("/solicitacoes/" + pedidoId + "/cancelar")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"passageiroId\": \"bruno\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CANCELADA"));
+
+        mvc.perform(get("/caronas/" + caronaId))
+                .andExpect(jsonPath("$.estado").value("ABERTA"))
+                .andExpect(jsonPath("$.vagasLivres").value(1));
+        mvc.perform(get("/usuarios/ana/avisos"))
+                .andExpect(jsonPath("$[0].titulo").value("Passageiro desistiu"));
+    }
+
+    @Test
+    void cicloDaViagemIniciarEConcluir() throws Exception {
+        String caronaId = publicarCaronaDaAna();
+
+        mvc.perform(post("/caronas/" + caronaId + "/iniciar")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motoristaId\": \"ana\"}"))
+                .andExpect(jsonPath("$.estado").value("EM_ANDAMENTO"));
+        mvc.perform(post("/caronas/" + caronaId + "/concluir")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motoristaId\": \"ana\"}"))
+                .andExpect(jsonPath("$.estado").value("CONCLUIDA"));
+        mvc.perform(post("/caronas/" + caronaId + "/cancelar")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"motoristaId\": \"ana\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("Não é possível cancelar a carona: a carona está concluída."));
+    }
+
+    @Test
+    void aprovarGeraAvisoParaOPassageiro() throws Exception {
+        String pedidoId = pedidoDoBruno(publicarCaronaDaAna());
+        postarComo("/solicitacoes/" + pedidoId + "/aprovar", "motoristaId", "ana");
+
+        mvc.perform(get("/usuarios/bruno/avisos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].titulo").value("Pedido aprovado"))
+                .andExpect(jsonPath("$[0].mensagem", containsString("Neves para Centro")));
     }
 }

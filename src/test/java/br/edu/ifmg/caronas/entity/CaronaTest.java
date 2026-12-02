@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class CaronaTest {
 
-    private static final LocalDateTime SAIDA = LocalDateTime.of(2026, 11, 20, 7, 0);
+    private static final LocalDateTime SAIDA = LocalDateTime.of(2030, 1, 10, 7, 0);
     private static final List<String> PARADAS = List.of("Ribeirão das Neves", "Venda Nova", "Centro");
 
     private Carona caronaCom(int vagas) {

@@ -17,7 +17,7 @@ class SolicitacaoTest {
 
     @BeforeEach
     void preparar() {
-        Carona carona = new Carona("ana", List.of("Neves", "Centro"), LocalDateTime.of(2026, 11, 20, 7, 0), 2);
+        Carona carona = new Carona("ana", List.of("Neves", "Centro"), LocalDateTime.of(2030, 1, 10, 7, 0), 2);
         solicitacao = new Solicitacao(carona, "bruno");
     }
 
@@ -75,5 +75,22 @@ class SolicitacaoTest {
         Carona carona = solicitacao.getCarona();
 
         assertThrows(RegraVioladaException.class, () -> new Solicitacao(carona, " "));
+    }
+
+    @Test
+    void cancelarEncerraOPedido() {
+        solicitacao.aprovar();
+
+        solicitacao.cancelar();
+
+        assertEquals(StatusSolicitacao.CANCELADA, solicitacao.getStatus());
+        assertFalse(solicitacao.ativa());
+    }
+
+    @Test
+    void naoCancelaPedidoJaEncerrado() {
+        solicitacao.recusar();
+
+        assertThrows(RegraVioladaException.class, solicitacao::cancelar);
     }
 }

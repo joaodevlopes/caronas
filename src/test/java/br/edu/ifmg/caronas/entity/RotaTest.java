@@ -63,4 +63,14 @@ class RotaTest {
     void naoAceitaRotaNula() {
         assertThrows(RegraVioladaException.class, () -> new Rota(null));
     }
+
+    @Test
+    void naoAceitaOrigemIgualAoDestino() {
+        assertThrows(RegraVioladaException.class, () -> new Rota(List.of("Centro", " centro ")));
+    }
+
+    @Test
+    void naoAceitaParadaRepetida() {
+        assertThrows(RegraVioladaException.class, () -> new Rota(List.of("Neves", "Centro", "Neves", "Pampulha")));
+    }
 }

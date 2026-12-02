@@ -31,7 +31,7 @@ class RepositoriosTest {
 
     private Carona salvarCaronaDaAna() {
         Carona carona = caronas.save(new Carona("ana", List.of("Neves", "Venda Nova", "Centro"),
-                LocalDateTime.of(2026, 11, 20, 7, 30), 2));
+                LocalDateTime.of(2030, 1, 10, 7, 30), 2));
         banco.flush();
         banco.clear();
         return carona;
@@ -45,7 +45,7 @@ class RepositoriosTest {
 
         assertEquals("ana", lida.getMotoristaId());
         assertEquals(List.of("Neves", "Venda Nova", "Centro"), lida.getParadas());
-        assertEquals(LocalDateTime.of(2026, 11, 20, 7, 30), lida.getSaida());
+        assertEquals(LocalDateTime.of(2030, 1, 10, 7, 30), lida.getSaida());
         assertEquals(2, lida.vagasLivres());
         assertEquals(EstadoCarona.ABERTA, lida.getEstado());
     }
