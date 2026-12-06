@@ -42,7 +42,7 @@ Funcionalidades entregues:
 | Integrante | Papel | Responsabilidades |
 |---|---|---|
 | João Gabriel Lopes (`@joaodevlopes`) | Scrum Master e líder técnico | Arquitetura, ADRs, código das camadas e dos padrões, testes, CI, diagramas de classes, sequência e pacotes, registros de sprint |
-| Kerlon Willian (`@Kerlon-Willian`) | Product Owner | Backlog e quadro, priorização, histórias de usuário, diagramas de casos de uso e de estados, aceite das entregas |
+| Kerlon Vitor (`@Kerlon-Willian`) | Product Owner | Backlog e quadro, priorização, histórias de usuário, diagramas de casos de uso e de estados, aceite das entregas |
 
 Dois integrantes participaram até o Sprint 2 e deixaram a disciplina: Albert (`@Albert2145`), que escreveu a descrição dos 6 casos de uso e os primeiros diagramas, e João Victor (`@jvcalves2005-sudo`), que fez a primeira versão do diagrama de classes do domínio. As partes que eram deles (busca, avisos, métricas) foram redistribuídas no Sprint 3, como registrado na seção 8.
 
