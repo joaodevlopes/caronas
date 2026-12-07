@@ -91,7 +91,7 @@ titulo "1. Ana publica uma carona com 1 vaga"
 explica "Rota: Ribeirão das Neves -> Venda Nova -> Centro, saindo em 20/11 às 7h."
 explica "A carona nasce no estado ABERTA, com todas as vagas livres."
 pausa
-chama POST /caronas '{"motoristaId":"ana","paradas":["Ribeirão das Neves","Venda Nova","Centro"],"saida":"2026-11-20T07:00","vagas":1}'
+chama POST /caronas '{"motoristaId":"ana","paradas":["Ribeirão das Neves","Venda Nova","Centro"],"saida":"2030-01-10T07:00","vagas":1}'
 CARONA=$(campo id)
 pausa
 
@@ -141,4 +141,4 @@ pausa
 # ----------------------------------------------------------------------
 titulo "Fim da demonstração"
 explica "Tudo isso ficou salvo no banco H2 (pasta dados)."
-explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver os 63 passando."
+explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver todos passando."
