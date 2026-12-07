@@ -54,7 +54,7 @@ Os comandos usam `curl`. No PowerShell do Windows, escreva `curl.exe` no lugar d
 **Ana publica uma carona com 1 vaga:**
 
 ```bash
-curl -X POST http://localhost:7070/caronas -H "Content-Type: application/json" -d "{\"motoristaId\":\"ana\",\"paradas\":[\"Ribeirao das Neves\",\"Venda Nova\",\"Centro\"],\"saida\":\"2026-11-20T07:00\",\"vagas\":1}"
+curl -X POST http://localhost:7070/caronas -H "Content-Type: application/json" -d "{\"motoristaId\":\"ana\",\"paradas\":[\"Ribeirao das Neves\",\"Venda Nova\",\"Centro\"],\"saida\":\"2030-01-10T07:00\",\"vagas\":1}"
 ```
 
 Guarde o `id` da resposta. Nos próximos comandos, troque `ID_DA_CARONA` por ele.
