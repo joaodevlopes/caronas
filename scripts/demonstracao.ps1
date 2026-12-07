@@ -84,7 +84,7 @@ try {
     $carona = Chama "POST" "/caronas" @{
         motoristaId = "ana"
         paradas = @("Ribeirão das Neves", "Venda Nova", "Centro")
-        saida = "2026-11-20T07:00"
+        saida = "2030-01-10T07:00"
         vagas = 1
     }
     Mostra $carona
@@ -138,7 +138,7 @@ try {
     # ------------------------------------------------------------------
     Titulo "Fim da demonstração"
     Explica "Tudo isso ficou salvo no banco H2 (pasta dados)."
-    Explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver os 63 passando."
+    Explica "As mesmas regras têm testes automáticos: rode 'mvn verify' para ver todos passando."
 } finally {
     Write-Host ""
     Explica "Desligando o sistema..."
