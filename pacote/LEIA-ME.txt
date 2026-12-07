@@ -1,0 +1,20 @@
+PLATAFORMA DE CARONAS - pacote para rodar no Windows
+====================================================
+
+Não precisa instalar nada: o Java 21 já vem na pasta "java".
+
+1. Descompacte o .zip inteiro numa pasta (por exemplo, na Área de Trabalho).
+   Não abra os arquivos de dentro do .zip.
+2. Dê dois cliques em INICIAR.bat.
+3. Espere uns 20 segundos. O navegador abre sozinho no Swagger:
+   http://localhost:7070/swagger-ui.html
+4. Para desligar, feche a janela preta.
+
+Se aparecer "O Windows protegeu o computador", clique em
+"Mais informações" e depois em "Executar assim mesmo".
+
+Os dados ficam na pasta "dados", criada ao lado do INICIAR.bat.
+Para começar do zero, desligue o sistema e apague essa pasta.
+
+Se a porta 7070 já estiver em uso por outro programa, feche esse
+programa e abra o INICIAR.bat de novo.
