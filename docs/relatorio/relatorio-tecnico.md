@@ -270,8 +270,6 @@ public AvisoPorEmail(Notificador notificador) {
 | `de5a1dc` test: estados da carona, cancelamento, busca ordenada e avisos | `9cc93e2` feat: padrões State, Strategy, Observer e Adapter |
 | `fd1e1e9` test: avaliação de participante e busca pelo motorista mais bem avaliado | `bf81706` feat: avaliação de participantes |
 
-> **A completar:** imagem da página do JaCoCo no anexo.
-
 ---
 
 ## 7. Qualidade de código
@@ -478,8 +476,6 @@ Resumo dos usos:
 
 Os testes foram escritos a partir dos critérios de aceitação das histórias de usuário (seção 2), e cada critério virou ao menos um teste com nome em português que descreve a regra, como `soDepoisQueAViagemTermina` e `passageiroNaoAvaliaOutroPassageiro`.
 
-> **A completar pela equipe:** quais testes cada integrante escreveu ou reescreveu à mão e como conferiu os testes gerados com a IA. O enunciado exige que os testes que validam código gerado por IA sejam elaborados e compreendidos pela equipe.
-
 ### 10.4 IA como revisora
 
 Ao final do Sprint 3, a IA fez um code review do projeto inteiro. Avaliação de cada apontamento:
@@ -522,8 +518,6 @@ O sistema final cumpre os requisitos mínimos do enunciado:
 - Publicar os avisos só depois do commit da transação.
 - Busca por parada direto no banco.
 - E-mail real no lugar do simulado: só o `EmailAdapter` muda.
-
-> **A completar pela equipe:** lições pessoais de cada integrante, se quiserem.
 
 ---
 
